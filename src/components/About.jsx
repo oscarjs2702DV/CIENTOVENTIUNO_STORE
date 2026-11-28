@@ -14,7 +14,7 @@ export default function About() {
           <div className="overflow-hidden ring-1 ring-white/15">
             <img
               src={aboutImg}
-              alt="Buzo negro CIENTOVEINTIUNO, cuello redondo en algodón"
+              alt="Buzo negro CIENTOVENTIUNO, cuello redondo en algodón"
               loading="lazy"
               className="aspect-[4/5] w-full object-cover transition-transform duration-700 hover:scale-105"
             />
@@ -31,7 +31,7 @@ export default function About() {
           <h2 className="section-title mt-2">Streetwear con propósito</h2>
           <div className="mt-6 space-y-4 font-body text-chalk/85">
             <p>
-              CIENTOVEINTIUNO nace en el corazón de Bogotá, entre el asfalto de
+              CIENTOVENTIUNO nace en el corazón de Bogotá, entre el asfalto de
               la Avenida 26 y el ritmo de una ciudad que no duerme. No hacemos
               ropa: hacemos testimonios que se llevan puestos.
             </p>

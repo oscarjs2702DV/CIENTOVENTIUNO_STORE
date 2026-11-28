@@ -64,7 +64,7 @@ export default function Header() {
         <button onClick={handleLogo} className="flex items-center">
           <img
             src="/assets/logo.webp"
-            alt="CIENTOVEINTIUNO"
+            alt="CIENTOVENTIUNO"
             className="h-12 w-auto object-contain"
           />
         </button>

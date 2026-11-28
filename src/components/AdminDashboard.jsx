@@ -70,7 +70,7 @@ export default function AdminDashboard() {
               <Shield size={20} className="text-grape" />
             </div>
             <div>
-              <h1 className="font-display text-xl uppercase tracking-widest2 text-white">CIENTOVEINTIUNO</h1>
+              <h1 className="font-display text-xl uppercase tracking-widest2 text-white">CIENTOVENTIUNO</h1>
               <p className="font-body text-xs text-chalk/50">Panel de Administración</p>
             </div>
           </div>

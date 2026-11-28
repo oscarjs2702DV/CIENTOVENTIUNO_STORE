@@ -208,7 +208,7 @@ export default function ProductDetail() {
               {imgError || !resolvedActiveImage ? (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-plum/40">
                   <ImageOff size={48} className="text-white/30" />
-                  <span className="font-display text-xl uppercase tracking-widest2 text-white/40">CIENTOVEINTIUNO</span>
+                  <span className="font-display text-xl uppercase tracking-widest2 text-white/40">CIENTOVENTIUNO</span>
                 </div>
               ) : (
                 <button

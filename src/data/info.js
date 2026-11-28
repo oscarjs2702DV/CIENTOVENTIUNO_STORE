@@ -18,21 +18,21 @@ export const FREE_SHIPPING_FROM = 70000
 // Bogotá paga tarifa fija; fuera de Bogotá se paga a la transportadora al recibir.
 export const BOGOTA_SHIPPING = 10000
 const UPDATED = '26 de noviembre de 2026'
-const BRAND = 'CIENTOVEINTIUNO'
+const BRAND = 'CIENTOVENTIUNO'
 
 export const PAGES = {
   novedades: {
     kicker: 'Lo nuevo',
     title: 'Novedades',
     intro:
-      'Lo último que está pasando en CIENTOVEINTIUNO: lanzamientos, colores nuevos y todo lo que viene en camino.',
+      'Lo último que está pasando en CIENTOVENTIUNO: lanzamientos, colores nuevos y todo lo que viene en camino.',
     sections: [
       {
         date: 'Noviembre 2026',
         h: 'Llegó la Camiseta Oversize',
         body: [
-          'Hombro caído, manga ancha y un cuello grueso en RIB acanalado que no se deforma con las lavadas. Lleva el bordado CIENTOVEINTIUNO pequeño en la espalda, justo bajo el cuello: se nota de cerca, no a gritos.',
-          'Viene en seis colores: lila, azul oscuro, negro, beige, rojo y café, en tallas S, M y L.',
+          'Hombro caído, manga ancha y un cuello grueso en RIB acanalado que no se deforma con las lavadas. Lleva el logo CIENTOVENTIUNO estampado al frente y la espalda limpia.',
+          'Viene en siete colores: blanco, lila, azul oscuro, negro, beige, rojo y café, en tallas S, M y L.',
         ],
         product: { id: 'dcf80d3f-9d9b-4e22-8f90-11de0099220f', label: 'Ver la camiseta' },
       },
@@ -126,7 +126,7 @@ export const PAGES = {
             list: [
               'El desgaste normal por uso.',
               'Daños por lavado o planchado que no sigue la etiqueta de cuidado (agua caliente, blanqueador, secadora, plancha directa sobre el bordado).',
-              'Arreglos o modificaciones hechos por fuera de CIENTOVEINTIUNO.',
+              'Arreglos o modificaciones hechos por fuera de CIENTOVENTIUNO.',
               'Cambios de talla o de gusto en prendas sin defecto, salvo lo que explica el derecho de retracto más abajo.',
             ],
           },

@@ -19,7 +19,7 @@ export default function Hero() {
           {/* El tamaño crece con el ancho de pantalla para que la palabra nunca se salga.
               El margen negativo compensa el espacio que deja la última letra. */}
           <h1 className="mr-[-0.25em] whitespace-nowrap opacity-0 font-display text-[clamp(1.75rem,9.8vw,7.75rem)] uppercase leading-none tracking-widest3 text-white animate-riseUp [animation-delay:0.2s]">
-            CIENTOVEINTIUNO
+            CIENTOVENTIUNO
           </h1>
 
           <p className="mt-8 font-script text-2xl leading-snug text-chalk opacity-0 animate-riseUp [animation-delay:0.6s] sm:text-3xl md:text-4xl">

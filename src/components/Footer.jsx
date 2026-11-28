@@ -21,7 +21,7 @@ export default function Footer() {
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">
             <span className="font-display text-3xl uppercase tracking-widest3 text-white">
-              CientoVeintiuno
+              CientoVentiuno
             </span>
             <p className="mt-4 font-script text-2xl text-grape">
               Viste con propósito
@@ -67,7 +67,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row">
           <p className="font-body text-xs text-chalk/50">
-            © {new Date().getFullYear()} CIENTOVEINTIUNO. Todos los derechos
+            © {new Date().getFullYear()} CIENTOVENTIUNO. Todos los derechos
             reservados.
           </p>
           <div className="flex items-center gap-5">
@@ -75,7 +75,7 @@ export default function Footer() {
               href={CONTACT.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Facebook de CIENTOVEINTIUNO"
+              aria-label="Facebook de CIENTOVENTIUNO"
               className="flex items-center gap-2 font-body text-sm text-chalk/60 transition-colors hover:text-grape"
             >
               <Facebook size={20} />
@@ -85,7 +85,7 @@ export default function Footer() {
               href={CONTACT.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram de CIENTOVEINTIUNO"
+              aria-label="Instagram de CIENTOVENTIUNO"
               className="flex items-center gap-2 font-body text-sm text-chalk/60 transition-colors hover:text-grape"
             >
               <Instagram size={20} />

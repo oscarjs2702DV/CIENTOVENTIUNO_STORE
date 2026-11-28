@@ -4,6 +4,8 @@
 // - POST /api/wompi/eventos      aviso de Wompi (firma verificada con WOMPI_EVENTS_SECRET).
 // Variables: WOMPI_PUBLIC_KEY (wrangler.jsonc). Secretos en Cloudflare: WOMPI_INTEGRITY_SECRET y WOMPI_EVENTS_SECRET.
 
+import { sendSaleNotice } from './welcome.js'
+
 export const FREE_SHIPPING_FROM = 70000
 // Bogotá tiene tarifa fija; fuera de Bogotá el envío lo cobra la transportadora al recibir.
 export const BOGOTA_SHIPPING = 10000
@@ -131,6 +133,10 @@ async function settle(env, order, tx) {
     for (const i of JSON.parse(order.items)) qty[i.id] = (qty[i.id] || 0) + i.qty
     await env.DB.batch(Object.entries(qty).map(([id, n]) =>
       env.DB.prepare('UPDATE products SET stock = MAX(stock - ?, 0) WHERE id = ?').bind(n, id)))
+  }
+  // Solo quien logró cambiar el estado manda el aviso, así no llega repetido.
+  if (r.meta.changes && status === 'APPROVED') {
+    await sendSaleNotice(env, order, tx.payment_method_type).catch((err) => console.error('Aviso de venta falló', err))
   }
   return { ...order, status: r.meta.changes ? status : order.status }
 }

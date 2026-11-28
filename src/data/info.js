@@ -432,7 +432,7 @@ export const PAGES = {
   'aviso-legal': {
     kicker: 'Legal',
     title: 'Aviso legal',
-    updated: UPDATED,
+    updated: '28 de noviembre de 2026',
     intro: 'Información sobre quién está detrás de esta tienda y las reglas básicas para usarla.',
     sections: [
       {
@@ -441,6 +441,7 @@ export const PAGES = {
           {
             list: [
               `Marca: ${BRAND}`,
+              'NIT: 1019985979-1',
               `Ubicación: ${CONTACT.place}`,
               `Correo: ${CONTACT.email}`,
               `WhatsApp: ${CONTACT.whatsappLabel}`,

@@ -172,6 +172,7 @@ async function handle(request, env, ctx) {
     const res = await env.ASSETS.fetch(new Request(new URL('/', url), request))
     const page = new Response(res.body, res)
     page.headers.set('Cache-Control', 'no-store')
+    page.headers.set('X-Robots-Tag', 'noindex')
     return page
   }
 
@@ -194,7 +195,12 @@ async function handle(request, env, ctx) {
   }
 
   if (pathname.startsWith('/api/') || pathname.startsWith('/img/')) return fail('No encontrado', 404)
-  return env.ASSETS.fetch(request)
+  const res = await env.ASSETS.fetch(request)
+  // Solo el dominio real aparece en buscadores; las vistas previas no.
+  if (url.hostname === SITE_HOST) return res
+  const page = new Response(res.body, res)
+  page.headers.set('X-Robots-Tag', 'noindex')
+  return page
 }
 
 export default {

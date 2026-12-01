@@ -1,6 +1,8 @@
 import { CustomerError, currentCustomer, handleCustomers } from './customers.js'
 import { OrderError, handleOrders, listOrders } from './orders.js'
 import { checkKey, clearCookie, isAdmin, isConfigured, sessionCookie } from './session.js'
+import { productPage, sitemap } from './seo.js'
+import { slugify } from '../src/lib/seo.js'
 
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -18,6 +20,7 @@ const toProduct = (row) => {
   const images = variants.flatMap((v) => v.images)
   return {
     ...row,
+    slug: slugify(row.name),
     variants,
     images,
     image: images[0] || '',
@@ -195,7 +198,12 @@ async function handle(request, env, ctx) {
   }
 
   if (pathname.startsWith('/api/') || pathname.startsWith('/img/')) return fail('No encontrado', 404)
-  const res = await env.ASSETS.fetch(request)
+
+  let res
+  const producto = pathname.match(/^\/producto\/([^/]+)\/?$/)
+  if (pathname === '/sitemap.xml') res = await sitemap(env)
+  else if (producto && request.method === 'GET') res = await productPage(request, env, url, producto[1])
+  else res = await env.ASSETS.fetch(request)
   // Solo el dominio real aparece en buscadores; las vistas previas no.
   if (url.hostname === SITE_HOST) return res
   const page = new Response(res.body, res)

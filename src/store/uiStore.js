@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
-// La administración vive en /admin (sin botón en la tienda); el resto usa
-// rutas con # para no recargar la página.
+// La administración vive en /admin (sin botón en la tienda) y cada producto
+// en /producto/<nombre> para que Google lo encuentre; el resto usa rutas con #.
 function readHash() {
   const path = window.location.pathname.replace(/\/+$/, '')
   const hash = window.location.hash.replace(/^#/, '')
@@ -18,17 +18,19 @@ function readHash() {
     const id = hash.replace('/product/', '')
     return { view: 'product', selectedProductId: id }
   }
+  const producto = path.match(/^\/producto\/([^/]+)$/)
+  if (producto) return { view: 'product', selectedProductId: producto[1] }
   return { view: 'store', selectedProductId: null }
 }
 
-function writeHash(view, selectedProductId) {
+function writeHash(view, selectedProductId, slug) {
   let url = '/'
   if (view === 'admin') url = '/admin'
   else if (view === 'cuenta') url = '/#/cuenta'
   else if (view === 'pago') url = '/#/pago'
   else if (view === 'pedido') return
   else if (view === 'info') return
-  else if (view === 'product' && selectedProductId) url = `/#/product/${selectedProductId}`
+  else if (view === 'product' && selectedProductId) url = `/producto/${encodeURIComponent(slug || selectedProductId)}`
   const { pathname, search, hash } = window.location
   if (pathname + search + hash === url) return
   // Cada pantalla es una entrada del historial: el botón "atrás" (también el
@@ -59,9 +61,9 @@ export const useUI = create((set, get) => ({
 
   // Color con el que se abre el producto (el que se eligió en la tarjeta).
   initialVariant: 0,
-  openProduct: (id, variant = 0) => {
+  openProduct: (id, variant = 0, slug = null) => {
     set({ view: 'product', selectedProductId: id, initialVariant: Number.isInteger(variant) ? variant : 0 })
-    writeHash('product', id)
+    writeHash('product', id, slug)
     window.scrollTo({ top: 0, behavior: 'instant' })
   },
   backToStore: () => {
@@ -76,7 +78,7 @@ export const useUI = create((set, get) => ({
   },
   // Ir a ingresar y, al terminar, volver a donde estaba (sirve también al volver de Google).
   goLogin: () => {
-    try { sessionStorage.setItem('c121-volver', window.location.hash || '#/') } catch { /* sin almacenamiento */ }
+    try { sessionStorage.setItem('c121-volver', window.location.pathname + window.location.hash) } catch { /* sin almacenamiento */ }
     get().goAccount()
   },
   goAccount: () => {

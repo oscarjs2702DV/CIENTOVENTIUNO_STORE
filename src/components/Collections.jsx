@@ -6,6 +6,7 @@ import { normalizeVariants } from '../lib/variants'
 import { useUI } from '../store/uiStore'
 import Reveal from './Reveal'
 import { isLowStock } from '../lib/stock'
+import { productPath } from '../lib/seo'
 
 function ProductCard({ product }) {
   const openProduct = useUI((s) => s.openProduct)
@@ -44,7 +45,7 @@ function ProductCard({ product }) {
 
   return (
     <article
-      onClick={() => openProduct(product.id, wanted)}
+      onClick={() => openProduct(product.id, wanted, product.slug)}
       className="group relative flex flex-1 cursor-pointer flex-col overflow-hidden bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60 hover:shadow-[0_18px_40px_-18px_rgba(138,43,226,0.55)]"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-ink">
@@ -106,7 +107,8 @@ function ProductCard({ product }) {
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <h3 className="font-display text-2xl uppercase tracking-widest2 text-white">
-          {product.name}
+          {/* Enlace real para que Google llegue a la página del producto; el clic lo maneja la tarjeta. */}
+          <a href={productPath(product)} onClick={(e) => e.preventDefault()}>{product.name}</a>
         </h3>
 
         {hasColors && (

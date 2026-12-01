@@ -30,7 +30,9 @@ export default function App() {
     if (!customer || view !== 'cuenta') return
     let back = null
     try { back = sessionStorage.getItem('c121-volver'); sessionStorage.removeItem('c121-volver') } catch { /* nada */ }
-    if (back && back !== '#/cuenta') window.location.hash = back
+    if (!back || back.endsWith('#/cuenta')) return
+    window.history.replaceState(window.history.state, '', back.startsWith('#') ? `/${back}` : back)
+    useUI.getState().syncFromHash()
   }, [customer, view])
 
   useEffect(() => { if (needsAuth) init() }, [needsAuth, init])

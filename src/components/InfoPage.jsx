@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { PAGES, FOOTER_LINKS, CONTACT } from '../data/info'
 import { useUI } from '../store/uiStore'
+import { HOME_TITLE } from '../lib/seo'
 
 function Block({ b }) {
   if (typeof b === 'string') return <p>{b}</p>
@@ -26,7 +27,7 @@ export default function InfoPage() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (page) document.title = `${page.title} · CIENTOVENTIUNO`
-    return () => { document.title = 'CIENTOVENTIUNO' }
+    return () => { document.title = HOME_TITLE }
   }, [slug, page])
 
   if (!page) {

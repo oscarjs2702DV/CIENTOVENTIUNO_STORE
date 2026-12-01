@@ -18,6 +18,7 @@ import { normalizeVariants } from '../lib/variants'
 import { useToast } from '../store/toastStore'
 import { isLowStock, lowStockText } from '../lib/stock'
 import Lightbox from './Lightbox'
+import { HOME_TITLE, productPath } from '../lib/seo'
 
 function Stars({ rating, size = 14 }) {
   return (
@@ -92,13 +93,22 @@ export default function ProductDetail() {
     listProducts()
       .then((all) => {
         if (!active) return
-        setProduct(all.find((p) => p.id === productId) || null)
-        setRelated(all.filter((p) => p.id !== productId).slice(0, 4))
+        const found = all.find((p) => p.id === productId || p.slug === productId) || null
+        setProduct(found)
+        setRelated(all.filter((p) => p !== found).slice(0, 4))
+        if (found) {
+          document.title = `${found.name} · CIENTOVENTIUNO`
+          // Deja en la barra la dirección con el nombre (también si se entró con un enlace antiguo).
+          const path = productPath(found)
+          if (window.location.pathname !== path || window.location.hash) {
+            window.history.replaceState(window.history.state, '', path)
+          }
+        }
       })
       .catch(() => { if (active) setProduct(null) })
       .finally(() => { if (active) setLoading(false) })
 
-    return () => { active = false }
+    return () => { active = false; document.title = HOME_TITLE }
   }, [productId])
 
   if (loading) {
@@ -445,7 +455,7 @@ export default function ProductDetail() {
                 const pVariants = normalizeVariants(p)
                 const thumb = pVariants[0]?.images?.[0] || p.image
                 return (
-                  <article key={p.id} onClick={() => openProduct(p.id)}
+                  <article key={p.id} onClick={() => openProduct(p.id, 0, p.slug)}
                     className="group cursor-pointer overflow-hidden bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:ring-grape/60">
                     <div className="relative aspect-[4/5] overflow-hidden bg-ink">
                       {thumb ? (
@@ -458,7 +468,7 @@ export default function ProductDetail() {
                       )}
                     </div>
                     <div className="flex flex-col gap-1 p-5">
-                      <h3 className="font-display text-xl uppercase tracking-widest2 text-white">{p.name}</h3>
+                      <h3 className="font-display text-xl uppercase tracking-widest2 text-white"><a href={productPath(p)} onClick={(e) => e.preventDefault()}>{p.name}</a></h3>
                       <span className="font-display text-lg tracking-wide text-grape">{formatCOP(p.price)}</span>
                     </div>
                   </article>

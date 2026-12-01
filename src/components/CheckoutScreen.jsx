@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, Lock, ShoppingBag } from 'lucide-react'
 import { useCart } from '../store/cartStore'
 import { useUI } from '../store/uiStore'
+import { HOME_TITLE } from '../lib/seo'
 import { useCustomer } from '../store/customerStore'
 import { formatCOP } from '../data/products'
 import { FREE_SHIPPING_FROM, BOGOTA_SHIPPING } from '../data/info'
@@ -50,7 +51,7 @@ export default function CheckoutScreen() {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
 
-  useEffect(() => { document.title = 'Pagar · CIENTOVENTIUNO'; return () => { document.title = 'CIENTOVENTIUNO' } }, [])
+  useEffect(() => { document.title = 'Pagar · CIENTOVENTIUNO'; return () => { document.title = HOME_TITLE } }, [])
   useEffect(() => {
     if (user) setForm((f) => ({ ...f, name: f.name || user.name || '' }))
   }, [user])

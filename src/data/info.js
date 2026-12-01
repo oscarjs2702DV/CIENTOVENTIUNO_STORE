@@ -73,6 +73,7 @@ export const PAGES = {
         body: [
           'Si tu pedido tiene al menos una prenda con precio superior a $70.000, el envío no tiene costo, a cualquier ciudad del país.',
           'En los demás pedidos, el envío dentro de Bogotá cuesta $10.000 y se paga junto con tu compra. Fuera de Bogotá lo despachamos por Servientrega o Interrapidísimo y el valor del envío lo pagas directamente a la transportadora al recibir, según su tarifa para tu ciudad.',
+          'Las prendas personalizadas (Diseña la tuya) ya traen el envío incluido en su precio, así que el pedido sale con envío gratis a cualquier ciudad.',
         ],
       },
       {
@@ -188,7 +189,9 @@ export const PAGES = {
       {
         h: '¿Hacen diseños personalizados?',
         body: [
-          'Sí. Hacemos prendas personalizadas para grupos, iglesias, eventos y marcas. Escríbenos por Instagram o al correo con tu idea y la cantidad, y te enviamos la propuesta.',
+          'Sí. En "Diseña la tuya" subes tu imagen, escoges camiseta, buso o hoodie, el color y dónde la quieres (frente, corazón, manga, abajo a la izquierda o espalda), y ves al instante cómo queda. Cada ubicación pequeña suma $6.000 y la espalda grande $12.000; el envío ya va incluido en el precio.',
+          'Puedes pagarla completa con Wompi o cotizarla por WhatsApp con un asesor. En Bogotá también puedes pagar la mitad al hacer el pedido y la otra mitad cuando la recibas.',
+          'Para grupos, iglesias, eventos y marcas, escríbenos por Instagram o al correo con tu idea y la cantidad, y te enviamos la propuesta.',
         ],
       },
       {

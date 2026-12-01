@@ -1,5 +1,6 @@
 import { CustomerError, currentCustomer, handleCustomers } from './customers.js'
 import { OrderError, handleOrders, listOrders } from './orders.js'
+import { handleDesigns } from './disenos.js'
 import { checkKey, clearCookie, isAdmin, isConfigured, sessionCookie } from './session.js'
 import { productPage, sitemap } from './seo.js'
 import { slugify } from '../src/lib/seo.js'
@@ -168,6 +169,7 @@ async function handle(request, env, ctx) {
   if (pathname.startsWith('/api/pedidos') || pathname === '/api/wompi/eventos') {
     return handleOrders(request, env, url, readJson, json, currentCustomer)
   }
+  if (pathname === '/api/disenos') return handleDesigns(request, env, url, json, currentCustomer)
   if (pathname.startsWith('/api/cuenta/')) return handleCustomers(request, env, url, readJson, json, ctx)
 
   // La administración no tiene botón en la tienda: se entra escribiendo /admin.

@@ -7,6 +7,7 @@ import { useCustomer } from '../store/customerStore'
 import { formatCOP } from '../data/products'
 import { FREE_SHIPPING_FROM, BOGOTA_SHIPPING } from '../data/info'
 import { createOrder } from '../lib/api'
+import { zoneLabels } from '../data/disena'
 
 const field =
   'w-full border border-white/15 bg-plum/20 px-3 py-2.5 font-body text-white placeholder:text-chalk/30 focus:border-grape focus:outline-none [color-scheme:dark]'
@@ -47,6 +48,7 @@ export default function CheckoutScreen() {
       department: 'Bogotá D.C.', city: 'Bogotá', address: '', notes: '', ...draft,
     }
   })
+  const [payMode, setPayMode] = useState('completo')
   const [accept, setAccept] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
@@ -56,10 +58,17 @@ export default function CheckoutScreen() {
     if (user) setForm((f) => ({ ...f, name: f.name || user.name || '' }))
   }, [user])
 
-  const freeShipping = items.some((i) => i.price > FREE_SHIPPING_FROM)
+  const hasCustom = items.some((i) => i.custom)
+  // Las prendas personalizadas ya traen el envío en su precio.
+  const freeShipping = hasCustom || items.some((i) => i.price > FREE_SHIPPING_FROM)
   const bogota = form.department === 'Bogotá D.C.'
   const onDelivery = !freeShipping && !bogota
   const shipping = freeShipping || !bogota ? 0 : BOGOTA_SHIPPING
+  const total = subtotal + shipping
+  // Mitad ahora y mitad al recibir: solo con prendas personalizadas y envío en Bogotá.
+  const canHalf = hasCustom && bogota
+  const half = canHalf && payMode === 'mitad'
+  const payNow = half ? Math.ceil(total / 2) : total
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const submit = async (e) => {
@@ -71,7 +80,8 @@ export default function CheckoutScreen() {
     try {
       const { checkoutUrl } = await createOrder({
         buyer: { ...form, email: user.email },
-        items: items.map((i) => ({ id: i.id, size: i.selectedSize, color: i.selectedColor, qty: i.qty })),
+        items: items.map((i) => ({ id: i.id, size: i.selectedSize, color: i.selectedColor, qty: i.qty, ...(i.custom ? { custom: i.custom } : {}) })),
+        payMode: half ? 'mitad' : 'completo',
       })
       window.location.assign(checkoutUrl)
     } catch (err) {
@@ -167,6 +177,7 @@ export default function CheckoutScreen() {
                     <div className="flex-1 font-body text-sm">
                       <p className="font-display text-base uppercase tracking-wide text-white">{i.name}</p>
                       <p className="text-chalk/60">{i.selectedColor} · Talla {i.selectedSize} · x{i.qty}</p>
+                      {i.custom && <p className="text-xs text-grape">Personalizada · {zoneLabels(i.custom.zones).join(' + ')}</p>}
                     </div>
                     <span className="font-display text-lg text-white">{formatCOP(i.price * i.qty)}</span>
                   </li>
@@ -179,9 +190,31 @@ export default function CheckoutScreen() {
                 </div>
                 <div className="flex items-baseline justify-between pt-2">
                   <dt className="font-display text-xl uppercase tracking-widest2 text-white">Total</dt>
-                  <dd className="font-display text-3xl text-white">{formatCOP(subtotal + shipping)}</dd>
+                  <dd className="font-display text-3xl text-white">{formatCOP(total)}</dd>
                 </div>
               </dl>
+              {canHalf && (
+                <fieldset className="mt-5 space-y-2 border-t border-white/10 pt-4 font-body text-sm">
+                  <legend className="sr-only">Forma de pago</legend>
+                  <label className="flex cursor-pointer gap-3 text-chalk/80">
+                    <input type="radio" name="pago" value="completo" checked={!half} onChange={() => setPayMode('completo')} className="mt-1 accent-grape" />
+                    <span>Pagar todo ahora ({formatCOP(total)})</span>
+                  </label>
+                  <label className="flex cursor-pointer gap-3 text-chalk/80">
+                    <input type="radio" name="pago" value="mitad" checked={half} onChange={() => setPayMode('mitad')} className="mt-1 accent-grape" />
+                    <span>
+                      Pagar la mitad ahora (<b className="text-white">{formatCOP(Math.ceil(total / 2))}</b>) y la otra mitad
+                      ({formatCOP(total - Math.ceil(total / 2))}) cuando recibas tu pedido. Solo en Bogotá.
+                    </span>
+                  </label>
+                </fieldset>
+              )}
+              {half && (
+                <div className="mt-3 flex items-baseline justify-between font-body text-sm">
+                  <span className="text-chalk/70">Pagas ahora</span>
+                  <span className="font-display text-2xl text-grape">{formatCOP(payNow)}</span>
+                </div>
+              )}
               {onDelivery && (
                 <p className="mt-3 font-body text-xs leading-relaxed text-chalk/60">
                   Fuera de Bogotá enviamos por Servientrega o Interrapidísimo; el valor del envío se lo pagas a la transportadora al recibir.
@@ -199,7 +232,7 @@ export default function CheckoutScreen() {
               {error && <p role="alert" className="mt-4 border border-red-500/40 bg-red-500/10 px-3 py-2 font-body text-sm text-red-300">{error}</p>}
 
               <button type="submit" disabled={sending || !paymentsAvailable} className="btn-primary mt-6 w-full disabled:opacity-60 disabled:hover:scale-100">
-                <Lock size={18} /> {!paymentsAvailable ? 'Pagos en línea muy pronto' : sending ? 'Abriendo el pago...' : 'Pagar con Wompi'}
+                <Lock size={18} /> {!paymentsAvailable ? 'Pagos en línea muy pronto' : sending ? 'Abriendo el pago...' : half ? `Pagar ${formatCOP(payNow)} con Wompi` : 'Pagar con Wompi'}
               </button>
               <p className="mt-3 text-center font-body text-xs text-chalk/50">
                 {paymentsAvailable

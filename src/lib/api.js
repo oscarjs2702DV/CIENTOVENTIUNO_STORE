@@ -44,3 +44,5 @@ export const createOrder = (data) => send('/api/pedidos', 'POST', data)
 export const getOrder = (ref, txId) =>
   request(`/api/pedidos/${encodeURIComponent(ref)}${txId ? `?id=${encodeURIComponent(txId)}` : ''}`)
 export const listOrders = () => request('/api/admin/pedidos')
+// Guarda el diseño del cliente (imagen original y los dos mock-ups) y devuelve su designId.
+export const uploadDesign = (form) => request('/api/disenos', { method: 'POST', body: form })

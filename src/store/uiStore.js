@@ -13,6 +13,7 @@ function readHash() {
   }
   if (hash === '/pago') return { view: 'pago', selectedProductId: null }
   if (hash === '/cuenta') return { view: 'cuenta', selectedProductId: null }
+  if (hash === '/disena') return { view: 'disena', selectedProductId: null }
   if (hash.startsWith('/info/')) return { view: 'info', selectedProductId: null, infoSlug: hash.slice(6) }
   if (hash.startsWith('/product/')) {
     const id = hash.replace('/product/', '')
@@ -28,6 +29,7 @@ function writeHash(view, selectedProductId, slug) {
   if (view === 'admin') url = '/admin'
   else if (view === 'cuenta') url = '/#/cuenta'
   else if (view === 'pago') url = '/#/pago'
+  else if (view === 'disena') url = '/#/disena'
   else if (view === 'pedido') return
   else if (view === 'info') return
   else if (view === 'product' && selectedProductId) url = `/producto/${encodeURIComponent(slug || selectedProductId)}`
@@ -84,6 +86,11 @@ export const useUI = create((set, get) => ({
   goAccount: () => {
     set({ view: 'cuenta', selectedProductId: null })
     writeHash('cuenta', null)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  },
+  goDesign: () => {
+    set({ view: 'disena', selectedProductId: null })
+    writeHash('disena', null)
     window.scrollTo({ top: 0, behavior: 'instant' })
   },
   goCheckout: () => {

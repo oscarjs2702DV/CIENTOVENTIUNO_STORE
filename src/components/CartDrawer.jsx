@@ -4,6 +4,7 @@ import { useCart } from '../store/cartStore'
 import { formatCOP } from '../data/products'
 import { useUI } from '../store/uiStore'
 import { FREE_SHIPPING_FROM } from '../data/info'
+import { zoneLabels } from '../data/disena'
 
 export default function CartDrawer() {
   const { isOpen, close, items, inc, dec, remove, subtotal } = useCart()
@@ -90,6 +91,11 @@ export default function CartDrawer() {
                       <span className="text-white/20">|</span>
                       <span>Color: <span className="text-white">{item.selectedColor}</span></span>
                     </div>
+                    {item.custom && (
+                      <span className="mt-1 font-body text-xs text-grape">
+                        Personalizada · {zoneLabels(item.custom.zones).join(' + ')}
+                      </span>
+                    )}
                     <span className="mt-1 font-body text-sm text-chalk/60">
                       {formatCOP(item.price)}
                     </span>

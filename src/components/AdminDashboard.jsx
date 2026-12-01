@@ -8,6 +8,7 @@ import { useAuth } from '../store/authStore'
 import { useUI } from '../store/uiStore'
 import { useToast } from '../store/toastStore'
 import { formatCOP } from '../data/products'
+import { zoneLabels } from '../data/disena'
 import ConfirmDialog from './ConfirmDialog'
 
 function getProductImage(product) {
@@ -235,6 +236,8 @@ function OrdersSection() {
               <li key={o.reference} className="py-4">
                 <button onClick={() => setOpen(open === o.reference ? null : o.reference)} className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 text-left">
                   <span className={`border px-3 py-1 font-display text-xs uppercase tracking-widest2 ${cls}`}>{label}</span>
+                  {o.items.some((i) => i.custom) && <span className="border border-grape/40 bg-grape/10 px-3 py-1 font-display text-xs uppercase tracking-widest2 text-grape">Personalizada</span>}
+                  {o.balance > 0 && <span className="border border-amber-400/40 bg-amber-400/10 px-3 py-1 font-display text-xs uppercase tracking-widest2 text-amber-300">Saldo {formatCOP(o.balance)}</span>}
                   {b.test && <span className="border border-sky-500/40 bg-sky-500/10 px-3 py-1 font-display text-xs uppercase tracking-widest2 text-sky-300">Prueba</span>}
                   <span className="font-body text-sm text-chalk/60">{new Date(o.createdAt).toLocaleString('es-CO')}</span>
                   <span className="font-display text-base uppercase tracking-wide text-white">{b.name}</span>
@@ -259,7 +262,26 @@ function OrdersSection() {
                         </li>
                       ))}
                       <li className="flex justify-between gap-4 text-chalk/50"><span>Envío</span><span>{o.buyer.shippingOnDelivery ? 'Contra entrega' : o.shipping ? formatCOP(o.shipping) : 'Gratis'}</span></li>
+                      {o.balance > 0 && (
+                        <>
+                          <li className="flex justify-between gap-4"><span>Pagado por Wompi (mitad)</span><span>{formatCOP(o.payNow)}</span></li>
+                          <li className="flex justify-between gap-4 text-amber-300"><span>Saldo contraentrega</span><span>{formatCOP(o.balance)}</span></li>
+                        </>
+                      )}
                     </ul>
+                    {o.items.filter((i) => i.custom).map((i, n) => (
+                      <div key={n} className="md:col-span-2">
+                        <p className="text-chalk/50">Diseño · {i.name} · {i.color} · {zoneLabels(i.custom.zones).join(' + ')}</p>
+                        <div className="mt-2 flex flex-wrap gap-3">
+                          {[['original.png', 'Original'], ['frente.webp', 'Frente'], ['espalda.webp', 'Espalda']].map(([f, label]) => (
+                            <a key={f} href={`/img/diseno-${i.custom.designId}-${f}`} target="_blank" rel="noopener noreferrer" className="group text-center">
+                              <img src={`/img/diseno-${i.custom.designId}-${f}`} alt={label} loading="lazy" className="h-32 w-28 bg-white/5 object-contain ring-1 ring-white/10 group-hover:ring-grape" />
+                              <span className="mt-1 block text-xs text-grape">{label}</span>
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </li>

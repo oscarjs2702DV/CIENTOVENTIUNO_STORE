@@ -73,6 +73,12 @@ export default function OrderStatus() {
               <div className="mt-4 space-y-1 border-t border-white/10 pt-4 font-body text-sm text-chalk/70">
                 <div className="flex justify-between"><span>Envío</span><span>{order.shippingOnDelivery ? 'Contra entrega' : order.shipping ? formatCOP(order.shipping) : 'Gratis'}</span></div>
                 <div className="flex justify-between font-display text-xl uppercase tracking-widest2 text-white"><span>Total</span><span>{formatCOP(order.total)}</span></div>
+                {order.balance > 0 && (
+                  <>
+                    <div className="flex justify-between pt-2"><span>Pagado ahora por Wompi</span><span className="text-white">{formatCOP(order.payNow)}</span></div>
+                    <div className="flex justify-between text-grape"><span>Pagas al recibir tu pedido</span><span>{formatCOP(order.balance)}</span></div>
+                  </>
+                )}
               </div>
             </div>
           </>

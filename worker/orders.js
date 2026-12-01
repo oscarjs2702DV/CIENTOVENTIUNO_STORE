@@ -5,6 +5,8 @@
 // Variables: WOMPI_PUBLIC_KEY (wrangler.jsonc). Secretos en Cloudflare: WOMPI_INTEGRITY_SECRET y WOMPI_EVENTS_SECRET.
 
 import { sendSaleNotice } from './welcome.js'
+import { designOwnedBy } from './disenos.js'
+import { GARMENTS, ZONE_IDS, colorKey, designPrice, garmentByProduct } from '../src/data/disena.js'
 
 export const FREE_SHIPPING_FROM = 70000
 // Bogotá tiene tarifa fija; fuera de Bogotá el envío lo cobra la transportadora al recibir.
@@ -32,7 +34,15 @@ function ensureSchema(env) {
       updated_at TEXT NOT NULL
     )`),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS orders_created ON orders(created_at)'),
-  ]).catch((err) => { schemaReady = null; throw err })
+  ]).then(async () => {
+    // Pago de la mitad (prendas personalizadas en Bogotá): lo que se cobra ahora y el saldo.
+    // Columnas añadidas después: si ya existen, D1 avisa y se ignora.
+    for (const col of ["pay_mode TEXT NOT NULL DEFAULT 'completo'", 'pay_now INTEGER', 'balance INTEGER NOT NULL DEFAULT 0']) {
+      await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${col}`).run().catch((err) => {
+        if (!/duplicate column/i.test(String(err?.message))) throw err
+      })
+    }
+  }).catch((err) => { schemaReady = null; throw err })
   return schemaReady
 }
 
@@ -65,7 +75,7 @@ function parseBuyer(b) {
   }
 }
 
-async function buildItems(env, raw) {
+async function buildItems(env, raw, customer) {
   if (!Array.isArray(raw) || raw.length < 1 || raw.length > 30) throw new OrderError('Tu carrito está vacío')
   const ids = [...new Set(raw.map((i) => String(i?.id || '')))]
   const { results } = await env.DB.prepare(
@@ -73,7 +83,8 @@ async function buildItems(env, raw) {
   ).bind(...ids).all()
   const byId = Object.fromEntries(results.map((p) => [p.id, p]))
   const perProduct = {}
-  const items = raw.map((i) => {
+  const items = []
+  for (const i of raw) {
     const p = byId[i?.id]
     if (!p) throw new OrderError('Un producto de tu carrito ya no existe')
     const qty = Number(i.qty)
@@ -82,15 +93,39 @@ async function buildItems(env, raw) {
     if (sizes.length && !sizes.includes(i.size)) throw new OrderError(`Talla no válida para ${p.name}`)
     const colors = JSON.parse(p.variants).map((v) => v.colorName)
     if (!colors.includes(i.color)) throw new OrderError(`Color no válido para ${p.name}`)
+    if (i.custom) {
+      // Prenda personalizada: se hace por pedido, no usa el inventario.
+      items.push(await customItem(env, p, i, qty, customer))
+      continue
+    }
     perProduct[p.id] = (perProduct[p.id] || 0) + qty
     if (perProduct[p.id] > p.stock) throw new OrderError(`No hay suficientes unidades de ${p.name}`, 409)
-    return { id: p.id, name: p.name, price: p.price, size: i.size || '', color: i.color, qty }
-  })
+    items.push({ id: p.id, name: p.name, price: p.price, size: i.size || '', color: i.color, qty })
+  }
   return items
+}
+
+// Revisa una línea de "Diseña la tuya" y calcula su precio (prenda + envío incluido + ubicaciones).
+async function customItem(env, p, i, qty, customer) {
+  const garment = garmentByProduct(p.id)
+  const { designId, zones } = i.custom || {}
+  if (!garment || !GARMENTS[garment].colors.includes(colorKey(i.color))) throw new OrderError(`${p.name} no se puede personalizar en ese color`)
+  if (!Array.isArray(zones) || !zones.length || zones.length > ZONE_IDS.length ||
+      new Set(zones).size !== zones.length || !zones.every((z) => ZONE_IDS.includes(z))) {
+    throw new OrderError('Ubicaciones del diseño no válidas')
+  }
+  if (!(await designOwnedBy(env, designId, customer.id))) throw new OrderError('Tu diseño ya no está guardado. Vuelve a crearlo en "Diseña la tuya".')
+  const ordered = ZONE_IDS.filter((z) => zones.includes(z))
+  return {
+    id: p.id, name: `${p.name} personalizada`, price: designPrice(p.price, ordered),
+    size: i.size || '', color: i.color, qty, custom: { designId, zones: ordered },
+  }
 }
 
 export const isBogota = (b) => b.department === 'Bogotá D.C.'
 export function shippingFor(items, buyer) {
+  // Las prendas personalizadas ya traen el envío en su precio.
+  if (items.some((i) => i.custom)) return { shipping: 0, onDelivery: false }
   if (items.some((i) => i.price > FREE_SHIPPING_FROM)) return { shipping: 0, onDelivery: false }
   return isBogota(buyer) ? { shipping: BOGOTA_SHIPPING, onDelivery: false } : { shipping: 0, onDelivery: true }
 }
@@ -103,6 +138,9 @@ const publicOrder = (o) => ({
   shipping: o.shipping,
   shippingOnDelivery: Boolean(JSON.parse(o.buyer).shippingOnDelivery),
   total: o.total,
+  payMode: o.pay_mode || 'completo',
+  payNow: o.pay_now ?? o.total,
+  balance: o.balance || 0,
   createdAt: o.created_at,
 })
 
@@ -117,7 +155,8 @@ export const paymentsOpen = (env, url) => Boolean(env.WOMPI_PUBLIC_KEY) && (!isT
 
 async function settle(env, order, tx) {
   if (tx.reference !== order.reference) return order
-  if (tx.amount_in_cents !== order.total * 100 || tx.currency !== 'COP') {
+  // Con pago de la mitad, Wompi cobra solo lo de ahora (pay_now).
+  if (tx.amount_in_cents !== (order.pay_now ?? order.total) * 100 || tx.currency !== 'COP') {
     console.error('Monto de Wompi no coincide', order.reference, tx.amount_in_cents)
     return order
   }
@@ -130,8 +169,8 @@ async function settle(env, order, tx) {
   ).bind(status, tx.id, tx.payment_method_type || null, now, order.reference, order.status).run()
   if (r.meta.changes && status === 'APPROVED' && !JSON.parse(order.buyer).test) {
     const qty = {}
-    for (const i of JSON.parse(order.items)) qty[i.id] = (qty[i.id] || 0) + i.qty
-    await env.DB.batch(Object.entries(qty).map(([id, n]) =>
+    for (const i of JSON.parse(order.items)) if (!i.custom) qty[i.id] = (qty[i.id] || 0) + i.qty
+    if (Object.keys(qty).length) await env.DB.batch(Object.entries(qty).map(([id, n]) =>
       env.DB.prepare('UPDATE products SET stock = MAX(stock - ?, 0) WHERE id = ?').bind(n, id)))
   }
   // Solo quien logró cambiar el estado manda el aviso, así no llega repetido.
@@ -151,21 +190,29 @@ async function create(request, env, url, body, customer) {
   }
   // El correo del pedido siempre es el de la cuenta: ahí llegan el comprobante y los avisos.
   const buyer = parseBuyer({ ...body?.buyer, email: customer.email })
-  const items = await buildItems(env, body?.items)
+  const items = await buildItems(env, body?.items, customer)
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0)
   const { shipping, onDelivery } = shippingFor(items, buyer)
   buyer.shippingOnDelivery = onDelivery
   if (isTest(env)) buyer.test = true
   buyer.customerId = customer.id
   const total = subtotal + shipping
+  // Mitad ahora y mitad al recibir: solo con prendas personalizadas y envío en Bogotá.
+  const half = body?.payMode === 'mitad'
+  if (half && !(isBogota(buyer) && items.some((i) => i.custom))) {
+    throw new OrderError('Pagar la mitad solo aplica para prendas personalizadas con envío en Bogotá')
+  }
+  const payNow = half ? Math.ceil(total / 2) : total
+  const balance = total - payNow
   const reference = `C121-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
   const now = new Date().toISOString()
   await env.DB.prepare(
-    `INSERT INTO orders (reference,status,items,subtotal,shipping,total,buyer,created_at,updated_at)
-     VALUES (?,'PENDING',?,?,?,?,?,?,?)`
-  ).bind(reference, JSON.stringify(items), subtotal, shipping, total, JSON.stringify(buyer), now, now).run()
+    `INSERT INTO orders (reference,status,items,subtotal,shipping,total,buyer,created_at,updated_at,pay_mode,pay_now,balance)
+     VALUES (?,'PENDING',?,?,?,?,?,?,?,?,?,?)`
+  ).bind(reference, JSON.stringify(items), subtotal, shipping, total, JSON.stringify(buyer), now, now,
+    half ? 'mitad' : 'completo', payNow, balance).run()
 
-  const cents = total * 100
+  const cents = payNow * 100
   const signature = await sha256(`${reference}${cents}COP${env.WOMPI_INTEGRITY_SECRET}`)
   const q = new URLSearchParams({
     'public-key': env.WOMPI_PUBLIC_KEY,
@@ -181,7 +228,7 @@ async function create(request, env, url, body, customer) {
     'customer-data:legal-id': buyer.doc.replace(/[^0-9A-Za-z]/g, ''),
     'customer-data:legal-id-type': buyer.docType,
   })
-  return { reference, total, checkoutUrl: `https://checkout.wompi.co/p/?${q}` }
+  return { reference, total, payNow, checkoutUrl: `https://checkout.wompi.co/p/?${q}` }
 }
 
 async function status(env, ref, txId) {

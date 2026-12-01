@@ -42,6 +42,16 @@ export const useCart = create(persist((set, get) => ({
       }
     }),
 
+  // Prenda personalizada ("Diseña la tuya"): cada diseño es su propia línea.
+  addCustom: (line) =>
+    set((state) => {
+      const lineId = `diseno-${line.custom.designId}-${line.selectedSize}`
+      if (state.items.some((i) => i.lineId === lineId)) {
+        return { items: state.items.map((i) => (i.lineId === lineId ? { ...i, qty: i.qty + 1 } : i)) }
+      }
+      return { items: [...state.items, { ...line, lineId, qty: 1 }] }
+    }),
+
   remove: (lineId) =>
     set((state) => ({ items: state.items.filter((i) => i.lineId !== lineId) })),
 

@@ -8,6 +8,7 @@ import AccountMenu, { Avatar } from './AccountMenu'
 const links = [
   { label: 'Inicio', view: 'inicio' },
   { label: 'Colecciones', view: 'colecciones' },
+  { label: 'Diseña la tuya', view: 'disena' },
   { label: 'Quiénes Somos', view: 'quienes' },
 ]
 
@@ -19,6 +20,7 @@ export default function Header() {
   const view = useUI((s) => s.view)
   const backToStore = useUI((s) => s.backToStore)
   const goAccount = useUI((s) => s.goAccount)
+  const goDesign = useUI((s) => s.goDesign)
   const customer = useCustomer((s) => s.user)
   const accountOpen = useCustomer((s) => s.menuOpen)
   const toggleMenu = useCustomer((s) => s.toggleMenu)
@@ -35,6 +37,7 @@ export default function Header() {
   }, [])
 
   const handleNav = (target) => {
+    if (target === 'disena') { goDesign(); return }
     if (view !== 'store') {
       backToStore()
       setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' }), 100)
@@ -52,7 +55,7 @@ export default function Header() {
     }
   }
 
-  const solidBg = scrolled || view === 'product' || view === 'cuenta'
+  const solidBg = scrolled || view === 'product' || view === 'cuenta' || view === 'disena'
 
   return (
     <header

@@ -3,6 +3,8 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import Collections from './components/Collections'
 import About from './components/About'
+import DesignBanner from './components/DesignBanner'
+import DesignStudio from './components/DesignStudio'
 import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
 import ProductDetail from './components/ProductDetail'
@@ -69,11 +71,14 @@ export default function App() {
     content = <InfoPage />
   } else if (view === 'cuenta') {
     content = <AccountScreen />
+  } else if (view === 'disena') {
+    content = <DesignStudio />
   } else {
     content = (
       <>
         <Hero />
         <Collections />
+        <DesignBanner />
         <About />
       </>
     )

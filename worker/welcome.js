@@ -99,6 +99,14 @@ export async function sendCode(env, { email, code }) {
 export const SALES_EMAIL = 'ciento21store@gmail.com'
 const cop = (n) => '$' + Number(n).toLocaleString('es-CO')
 
+const SITE = 'https://cientoventiuno.com.de'
+const ZONE_NAMES = { centro: 'Frente centro', corazon: 'Corazón', manga: 'Manga', abajo: 'Abajo a la izquierda', espalda: 'Espalda grande' }
+const designLinks = (id) => [
+  ['Imagen original', `${SITE}/img/diseno-${id}-original.png`],
+  ['Mock-up frente', `${SITE}/img/diseno-${id}-frente.webp`],
+  ['Mock-up espalda', `${SITE}/img/diseno-${id}-espalda.webp`],
+]
+
 export async function sendSaleNotice(env, order, paymentMethod) {
   if (!mailReady(env)) return
   const b = JSON.parse(order.buyer)
@@ -106,7 +114,9 @@ export async function sendSaleNotice(env, order, paymentMethod) {
   const envio = b.shippingOnDelivery ? 'Contra entrega (lo cobra la transportadora)' : order.shipping ? cop(order.shipping) : 'Gratis'
   const rows = [
     ['Pedido', order.reference],
-    ['Total pagado', cop(order.total)],
+    ...(order.balance > 0
+      ? [['Total del pedido', cop(order.total)], ['Pagado por Wompi (mitad)', cop(order.pay_now)], ['Saldo contraentrega', cop(order.balance)]]
+      : [['Total pagado', cop(order.total)]]),
     ['Envío', envio],
     ['Medio de pago', paymentMethod || '—'],
     ['Cliente', b.name],
@@ -116,7 +126,11 @@ export async function sendSaleNotice(env, order, paymentMethod) {
     ['Dirección', `${b.address}, ${b.city}, ${b.department}`],
     ['Notas', b.notes || '—'],
   ]
-  const lines = items.map((i) => `${i.qty} × ${i.name} · ${i.color}${i.size ? ' · Talla ' + i.size : ''} · ${cop(i.price * i.qty)}`)
+  const lines = items.map((i) => `${i.qty} × ${i.name} · ${i.color}${i.size ? ' · Talla ' + i.size : ''} · ${cop(i.price * i.qty)}` +
+    (i.custom ? ` · Ubicaciones: ${i.custom.zones.map((z) => ZONE_NAMES[z] || z).join(' + ')}` : ''))
+  const designs = items.filter((i) => i.custom)
+  const designHtml = designs.map((i) => `<p style="margin:0 0 4px;color:#ffffff;">${esc(i.name)} · ${esc(i.color)}</p>
+<p style="margin:0 0 12px;">${designLinks(i.custom.designId).map(([k, u]) => `<a href="${u}" style="color:#b57bff;">${k}</a>`).join(' · ')}</p>`).join('')
   const td = 'padding:6px 10px;border-bottom:1px solid #2a2a2a;font-size:14px;'
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:24px 12px;background:#0a0a0a;font-family:Arial,Helvetica,sans-serif;color:#e6e6e6;">
@@ -127,6 +141,8 @@ ${rows.map(([k, v]) => `<tr><td style="${td}color:#9a9a9a;white-space:nowrap;">$
 </table></td></tr>
 <tr><td style="padding:16px 20px 4px;color:#9a9a9a;font-size:13px;letter-spacing:2px;">PRODUCTOS</td></tr>
 <tr><td style="padding:0 20px 20px;font-size:14px;line-height:1.7;color:#ffffff;">${lines.map(esc).join('<br>')}</td></tr>
+${designs.length ? `<tr><td style="padding:4px 20px 4px;color:#9a9a9a;font-size:13px;letter-spacing:2px;">DISEÑOS DEL CLIENTE</td></tr>
+<tr><td style="padding:0 20px 20px;font-size:14px;line-height:1.6;">${designHtml}</td></tr>` : ''}
 </table></body></html>`
   const text = [`${b.test ? '[PRUEBA] ' : ''}Nueva venta`, ...rows.map(([k, v]) => `${k}: ${v}`), '', 'Productos:', ...lines].join('\n')
   const r = await fetch('https://api.resend.com/emails', {
@@ -136,7 +152,7 @@ ${rows.map(([k, v]) => `<tr><td style="${td}color:#9a9a9a;white-space:nowrap;">$
       from: env.MAIL_FROM,
       to: [SALES_EMAIL],
       reply_to: b.email,
-      subject: `${b.test ? '[PRUEBA] ' : ''}Nueva venta ${order.reference} · ${cop(order.total)}`,
+      subject: `${b.test ? '[PRUEBA] ' : ''}Nueva venta ${order.reference} · ${cop(order.total)}${order.balance > 0 ? ' (mitad pagada)' : ''}${designs.length ? ' · Personalizada' : ''}`,
       html,
       text,
     }),

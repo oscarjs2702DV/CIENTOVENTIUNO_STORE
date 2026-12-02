@@ -1,5 +1,5 @@
 import { CustomerError, currentCustomer, handleCustomers } from './customers.js'
-import { OrderError, handleOrders, listOrders } from './orders.js'
+import { OrderError, handleOrders, listOrders, updateFulfillment } from './orders.js'
 import { handleDesigns } from './disenos.js'
 import { checkKey, clearCookie, isAdmin, isConfigured, sessionCookie } from './session.js'
 import { productPage, sitemap } from './seo.js'
@@ -121,6 +121,8 @@ async function handleAdmin(request, env, url) {
   if (!(await isAdmin(request, env))) return fail('No autorizado', 401)
   if (path === '/session' && method === 'GET') return json(ADMIN)
   if (path === '/pedidos' && method === 'GET') return json(await listOrders(env))
+  const pedido = path.match(/^\/pedidos\/(C121-[A-Z0-9-]{6,40})$/)
+  if (pedido && method === 'PUT') return json(await updateFulfillment(env, pedido[1], await readJson(request)))
 
   if (path === '/images' && method === 'POST') {
     const { type, data } = await readImage(request)

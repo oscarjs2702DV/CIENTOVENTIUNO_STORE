@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Clock, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, XCircle, Truck, PackageCheck } from 'lucide-react'
 import { useUI } from '../store/uiStore'
 import { useCart } from '../store/cartStore'
 import { formatCOP } from '../data/products'
 import { CONTACT } from '../data/info'
 import { getOrder } from '../lib/api'
+import { CARRIERS, carrierLabel, productionDays, transitDays } from '../data/envios'
 
 const VIEW = {
-  APPROVED: { icon: CheckCircle2, color: 'text-emerald-400', title: '¡Pago aprobado!', text: 'Gracias por tu compra. Ya estamos preparando tu pedido; te escribiremos para coordinar el envío.' },
+  APPROVED: { icon: CheckCircle2, color: 'text-emerald-400', title: '¡Pago aprobado!', text: 'Gracias por tu compra. Tu pedido entra a producción y, cuando salga, te enviamos a tu correo el número de guía para que veas dónde va.' },
   PENDING: { icon: Clock, color: 'text-amber-300', title: 'Pago en proceso', text: 'Estamos esperando la confirmación de Wompi. Esto puede tardar unos minutos (con PSE a veces un poco más).' },
   DECLINED: { icon: XCircle, color: 'text-red-400', title: 'Pago rechazado', text: 'El pago no fue aprobado y no se hizo ningún cobro. Tu carrito sigue guardado para que lo intentes de nuevo.' },
 }
@@ -40,7 +41,10 @@ export default function OrderStatus() {
   }, [ref, txId, clearCart])
 
   const goHome = () => { window.location.assign('/') }
-  const v = order ? VIEW[order.status] || VIEW.PENDING : null
+  let v = order ? VIEW[order.status] || VIEW.PENDING : null
+  if (order?.status === 'APPROVED' && order.stage === 'enviado') v = { icon: Truck, color: 'text-sky-300', title: 'Tu pedido va en camino', text: `Salió con ${carrierLabel(order)}. Usa el número de guía para ver dónde va.` }
+  if (order?.status === 'APPROVED' && order.stage === 'entregado') v = { icon: PackageCheck, color: 'text-emerald-400', title: 'Pedido entregado', text: '¡Gracias por comprar en CIENTOVENTIUNO! Esperamos que lo disfrutes.' }
+  const trackUrl = order && CARRIERS[order.carrier]?.url
 
   return (
     <section className="px-5 pb-24 pt-32 sm:px-8 md:pt-40">
@@ -60,6 +64,22 @@ export default function OrderStatus() {
             <p className="mt-6 font-body text-sm text-chalk/50">
               Referencia: <span className="font-mono text-white">{order.reference}</span>
             </p>
+
+            {order.status === 'APPROVED' && !order.tracking && (
+              <p className="mt-4 font-body text-sm text-chalk/60">
+                Tiempo de producción: <span className="text-white">{productionDays(order.items)} días hábiles</span>. Revisa tu correo (también spam).
+              </p>
+            )}
+            {order.status === 'APPROVED' && order.tracking && (
+              <div className="mt-8 border border-sky-500/30 bg-sky-500/5 p-6">
+                <p className="font-body text-sm text-chalk/60">Número de guía · {carrierLabel(order)}</p>
+                <p className="mt-2 select-all font-mono text-3xl tracking-widest text-white">{order.tracking}</p>
+                {order.stage !== 'entregado' && <p className="mt-2 font-body text-sm text-chalk/60">Tiempo aproximado: {transitDays({ department: order.department })}</p>}
+                {trackUrl && order.stage !== 'entregado' && (
+                  <a href={trackUrl} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 inline-flex">Rastrear en {carrierLabel(order)}</a>
+                )}
+              </div>
+            )}
 
             <div className="mt-10 border border-white/10 bg-plum/20 p-6 text-left">
               <ul className="space-y-2 font-body text-sm">

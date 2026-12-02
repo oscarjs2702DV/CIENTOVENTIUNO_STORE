@@ -3,12 +3,13 @@ import {
   Package, Boxes, AlertOctagon, Plus, Pencil, Trash2, X, LogOut,
   Store, Shield, Save, Upload, ImageIcon,
 } from 'lucide-react'
-import { listOrders, listProducts, createProduct, updateProduct, deleteProduct, uploadImage } from '../lib/api'
+import { listOrders, updateOrderStage, listProducts, createProduct, updateProduct, deleteProduct, uploadImage } from '../lib/api'
 import { useAuth } from '../store/authStore'
 import { useUI } from '../store/uiStore'
 import { useToast } from '../store/toastStore'
 import { formatCOP } from '../data/products'
 import { zoneLabels } from '../data/disena'
+import { STAGES, CARRIERS, carrierLabel, productionDays, transitDays, whatsappNumber } from '../data/envios'
 import ConfirmDialog from './ConfirmDialog'
 
 function getProductImage(product) {
@@ -198,6 +199,106 @@ const ORDER_STATUS = {
   ERROR: ['Error', 'border-red-500/40 bg-red-500/10 text-red-400'],
 }
 
+const STAGE_CLS = {
+  produccion: 'border-violet-400/40 bg-violet-400/10 text-violet-300',
+  enviado: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
+  entregado: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+}
+const STEP_BTN = 'border px-3 py-1.5 font-display text-xs uppercase tracking-widest2 transition-colors disabled:opacity-40'
+const FIELD = 'w-full border border-white/15 bg-plum/20 px-3 py-2 font-body text-sm text-white focus:border-grape focus:outline-none'
+
+// Mensaje de WhatsApp ya escrito: con guía si ya salió, o aviso de producción.
+function whatsappText(o) {
+  const name = String(o.buyer.name || '').trim().split(/\s+/)[0]
+  const hola = `Hola${name ? ' ' + name : ''}, te escribimos de CIENTOVENTIUNO sobre tu pedido ${o.reference}.`
+  if (o.stage === 'enviado' || o.stage === 'entregado') {
+    const url = CARRIERS[o.carrier]?.url
+    return `${hola} Ya salió con ${carrierLabel(o)}. Número de guía: ${o.tracking}.${url ? ` Puedes rastrearlo aquí: ${url}` : ''} Tiempo aproximado: ${transitDays(o.buyer)}.` +
+      (o.balance > 0 ? ` Recuerda tener listo el saldo de ${formatCOP(o.balance)} para pagar al recibir.` : '')
+  }
+  return `${hola} Recibimos tu pago y ya está en producción (${productionDays(o.items)} días hábiles). Cuando salga te enviamos el número de guía a tu correo y por aquí.`
+}
+
+// Seguimiento del pedido pagado: producción → enviado (con guía, avisa por correo) → entregado.
+function Fulfillment({ order: o, onSaved }) {
+  const toast = useToast((s) => s.push)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [form, setForm] = useState(false)
+  const [carrier, setCarrier] = useState(o.carrier || 'coordinadora')
+  const [carrierName, setCarrierName] = useState(o.carrierName || '')
+  const [tracking, setTracking] = useState(o.tracking || '')
+  const editing = form === true
+
+  const save = async (body, done) => {
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await updateOrderStage(o.reference, body)
+      onSaved(res)
+      setForm(false)
+      if (done) toast({ message: res.emailed ? `${done} Le enviamos el correo al cliente.` : done, type: 'success' })
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const wa = whatsappNumber(o.buyer.phone)
+  const step = (id) => (o.stage === id ? 'border-grape bg-grape/20 text-white' : 'border-white/20 text-chalk hover:border-grape hover:text-grape')
+
+  return (
+    <div className="border-t border-white/10 pt-4 md:col-span-2">
+      <p className="mb-3 font-display text-sm uppercase tracking-widest2 text-white">Seguimiento · <span className="text-grape">{STAGES[o.stage || '']}</span></p>
+      <div className="flex flex-wrap gap-2">
+        <button disabled={busy} onClick={() => save({ stage: 'produccion' }, 'Marcado en producción.')} className={`${STEP_BTN} ${step('produccion')}`}>En producción</button>
+        <button disabled={busy} onClick={() => setForm(true)} className={`${STEP_BTN} ${step('enviado')}`}>
+          {o.tracking ? 'Corregir guía' : 'Marcar como enviado'}
+        </button>
+        <button disabled={busy || !o.tracking} title={o.tracking ? '' : 'Primero márcalo como enviado'} onClick={() => save({ stage: 'entregado' }, 'Marcado como entregado.')} className={`${STEP_BTN} ${step('entregado')}`}>Marcar como entregado</button>
+        {wa && (
+          <a href={`https://wa.me/${wa}?text=${encodeURIComponent(whatsappText(o))}`} target="_blank" rel="noopener noreferrer"
+            className={`${STEP_BTN} border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10`}>Avisar por WhatsApp</a>
+        )}
+      </div>
+      {o.tracking && !editing && (
+        <p className="mt-3 text-chalk/80">
+          {carrierLabel(o)} · Guía <span className="font-mono text-white">{o.tracking}</span>
+          {o.shippedAt && <span className="text-chalk/50"> · enviado {new Date(o.shippedAt).toLocaleDateString('es-CO')}</span>}
+          {o.deliveredAt && <span className="text-chalk/50"> · entregado {new Date(o.deliveredAt).toLocaleDateString('es-CO')}</span>}
+        </p>
+      )}
+      {editing && (
+        <form onSubmit={(e) => { e.preventDefault(); save({ stage: 'enviado', carrier, carrierName, tracking }, 'Pedido marcado como enviado.') }}
+          className="mt-4 grid max-w-xl gap-3 border border-white/10 bg-ink/40 p-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase tracking-widest2 text-chalk/50">Transportadora</span>
+            <select value={carrier} onChange={(e) => setCarrier(e.target.value)} className={FIELD}>
+              {Object.entries(CARRIERS).map(([k, c]) => <option key={k} value={k} className="bg-ink">{c.label}</option>)}
+            </select>
+          </label>
+          {carrier === 'otra' && (
+            <label className="block">
+              <span className="mb-1 block text-xs uppercase tracking-widest2 text-chalk/50">Nombre</span>
+              <input value={carrierName} onChange={(e) => setCarrierName(e.target.value)} maxLength={60} required className={FIELD} />
+            </label>
+          )}
+          <label className="block sm:col-span-2">
+            <span className="mb-1 block text-xs uppercase tracking-widest2 text-chalk/50">Número de guía</span>
+            <input value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={40} required autoFocus inputMode="text" className={`${FIELD} font-mono`} />
+          </label>
+          <p className="text-xs text-chalk/50 sm:col-span-2">Al guardar, el cliente recibe un correo con la transportadora, la guía y el tiempo aproximado de entrega.</p>
+          <div className="flex gap-2 sm:col-span-2">
+            <button type="submit" disabled={busy} className="btn-primary !px-4 !py-2 text-xs">{busy ? 'Guardando...' : 'Guardar y avisar'}</button>
+            <button type="button" onClick={() => setForm(false)} className="btn-ghost !px-4 !py-2 text-xs">Cancelar</button>
+          </div>
+        </form>
+      )}
+      {error && <p className="mt-3 text-red-400">{error}</p>}
+    </div>
+  )
+}
+
 function OrdersSection() {
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState(null)
@@ -208,6 +309,7 @@ function OrdersSection() {
   }, [])
   useEffect(load, [load])
   const shown = (orders || []).filter((o) => !onlyPaid || o.status === 'APPROVED')
+  const replaceOrder = (o) => setOrders((list) => list.map((x) => (x.reference === o.reference ? { ...x, ...o } : x)))
 
   return (
     <div className="mt-16">
@@ -236,6 +338,7 @@ function OrdersSection() {
               <li key={o.reference} className="py-4">
                 <button onClick={() => setOpen(open === o.reference ? null : o.reference)} className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 text-left">
                   <span className={`border px-3 py-1 font-display text-xs uppercase tracking-widest2 ${cls}`}>{label}</span>
+                  {o.status === 'APPROVED' && o.stage && <span className={`border px-3 py-1 font-display text-xs uppercase tracking-widest2 ${STAGE_CLS[o.stage]}`}>{STAGES[o.stage]}</span>}
                   {o.items.some((i) => i.custom) && <span className="border border-grape/40 bg-grape/10 px-3 py-1 font-display text-xs uppercase tracking-widest2 text-grape">Personalizada</span>}
                   {o.balance > 0 && <span className="border border-amber-400/40 bg-amber-400/10 px-3 py-1 font-display text-xs uppercase tracking-widest2 text-amber-300">Saldo {formatCOP(o.balance)}</span>}
                   {b.test && <span className="border border-sky-500/40 bg-sky-500/10 px-3 py-1 font-display text-xs uppercase tracking-widest2 text-sky-300">Prueba</span>}
@@ -282,6 +385,7 @@ function OrdersSection() {
                         </div>
                       </div>
                     ))}
+                    {o.status === 'APPROVED' && <Fulfillment order={o} onSaved={replaceOrder} />}
                   </div>
                 )}
               </li>

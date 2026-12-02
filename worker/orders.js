@@ -4,7 +4,8 @@
 // - POST /api/wompi/eventos      aviso de Wompi (firma verificada con WOMPI_EVENTS_SECRET).
 // Variables: WOMPI_PUBLIC_KEY (wrangler.jsonc). Secretos en Cloudflare: WOMPI_INTEGRITY_SECRET y WOMPI_EVENTS_SECRET.
 
-import { sendSaleNotice } from './welcome.js'
+import { sendSaleNotice, sendPaidEmail, sendShippedEmail, sendDeliveredEmail } from './welcome.js'
+import { CARRIERS } from '../src/data/envios.js'
 import { designOwnedBy } from './disenos.js'
 import { GARMENTS, ZONE_IDS, colorKey, designPrice, garmentByProduct } from '../src/data/disena.js'
 
@@ -37,7 +38,9 @@ function ensureSchema(env) {
   ]).then(async () => {
     // Pago de la mitad (prendas personalizadas en Bogotá): lo que se cobra ahora y el saldo.
     // Columnas añadidas después: si ya existen, D1 avisa y se ignora.
-    for (const col of ["pay_mode TEXT NOT NULL DEFAULT 'completo'", 'pay_now INTEGER', 'balance INTEGER NOT NULL DEFAULT 0']) {
+    // Seguimiento: etapa ('', produccion, enviado, entregado), transportadora y guía.
+    for (const col of ["pay_mode TEXT NOT NULL DEFAULT 'completo'", 'pay_now INTEGER', 'balance INTEGER NOT NULL DEFAULT 0',
+      "stage TEXT NOT NULL DEFAULT ''", 'carrier TEXT', 'carrier_name TEXT', 'tracking TEXT', 'shipped_at TEXT', 'delivered_at TEXT']) {
       await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${col}`).run().catch((err) => {
         if (!/duplicate column/i.test(String(err?.message))) throw err
       })
@@ -137,10 +140,17 @@ const publicOrder = (o) => ({
   subtotal: o.subtotal,
   shipping: o.shipping,
   shippingOnDelivery: Boolean(JSON.parse(o.buyer).shippingOnDelivery),
+  department: JSON.parse(o.buyer).department,
   total: o.total,
   payMode: o.pay_mode || 'completo',
   payNow: o.pay_now ?? o.total,
   balance: o.balance || 0,
+  stage: o.stage || '',
+  carrier: o.carrier || null,
+  carrierName: o.carrier_name || null,
+  tracking: o.tracking || null,
+  shippedAt: o.shipped_at || null,
+  deliveredAt: o.delivered_at || null,
   createdAt: o.created_at,
 })
 
@@ -175,7 +185,10 @@ async function settle(env, order, tx) {
   }
   // Solo quien logró cambiar el estado manda el aviso, así no llega repetido.
   if (r.meta.changes && status === 'APPROVED') {
-    await sendSaleNotice(env, order, tx.payment_method_type).catch((err) => console.error('Aviso de venta falló', err))
+    await Promise.all([
+      sendSaleNotice(env, order, tx.payment_method_type).catch((err) => console.error('Aviso de venta falló', err)),
+      sendPaidEmail(env, order).catch((err) => console.error('Correo de pago al cliente falló', err)),
+    ])
   }
   return { ...order, status: r.meta.changes ? status : order.status }
 }
@@ -262,6 +275,49 @@ export async function listOrders(env) {
   await ensureSchema(env)
   const { results } = await env.DB.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200').all()
   return results.map((o) => ({ ...publicOrder(o), buyer: JSON.parse(o.buyer), transactionId: o.transaction_id, paymentMethod: o.payment_method }))
+}
+
+// Panel: mueve un pedido pagado de etapa. Al marcarlo enviado (o corregir la guía)
+// y al marcarlo entregado, el cliente recibe un correo.
+export async function updateFulfillment(env, ref, body) {
+  await ensureSchema(env)
+  const order = await env.DB.prepare('SELECT * FROM orders WHERE reference=?').bind(ref).first()
+  if (!order) throw new OrderError('Pedido no encontrado', 404)
+  if (order.status !== 'APPROVED') throw new OrderError('Solo los pedidos pagados se pueden enviar')
+  const stage = body?.stage
+  const now = new Date().toISOString()
+  let mail = null
+  let sets
+  if (stage === '' || stage === 'produccion') {
+    sets = { stage }
+  } else if (stage === 'enviado') {
+    const carrier = body.carrier
+    if (!CARRIERS[carrier]) throw new OrderError('Escoge la transportadora')
+    const carrierName = carrier === 'otra' ? field(body.carrierName, 'Nombre de la transportadora', 60) : null
+    const tracking = field(String(body.tracking ?? '').replace(/\s+/g, ''), 'Número de guía', 40, /^[A-Za-z0-9-]+$/)
+    sets = { stage, carrier, carrier_name: carrierName, tracking, shipped_at: order.shipped_at || now }
+    // Solo se avisa si es nuevo o si cambió la guía (para corregir un error).
+    if (order.stage !== 'enviado' || order.tracking !== tracking || order.carrier !== carrier) mail = 'enviado'
+  } else if (stage === 'entregado') {
+    if (!order.tracking) throw new OrderError('Primero marca el pedido como enviado con su guía')
+    sets = { stage, delivered_at: order.delivered_at || now }
+    if (order.stage !== 'entregado') mail = 'entregado'
+  } else {
+    throw new OrderError('Etapa no válida')
+  }
+  const cols = Object.keys(sets)
+  await env.DB.prepare(`UPDATE orders SET ${cols.map((c) => c + '=?').join(',')}, updated_at=? WHERE reference=?`)
+    .bind(...cols.map((c) => sets[c]), now, ref).run()
+  const updated = { ...order, ...sets }
+  let emailed = false
+  if (mail) {
+    try {
+      emailed = await (mail === 'enviado' ? sendShippedEmail : sendDeliveredEmail)(env, updated)
+    } catch (err) {
+      console.error('Correo de seguimiento falló', err)
+    }
+  }
+  return { ...publicOrder(updated), buyer: JSON.parse(updated.buyer), emailed }
 }
 
 export async function handleOrders(request, env, url, readJson, json, currentCustomer) {

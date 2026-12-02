@@ -400,7 +400,7 @@ export default function ProductDetail() {
               <Truck size={24} className="flex-shrink-0 text-grape" />
               <div>
                 <p className="font-display text-base uppercase tracking-widest2 text-white">Envío gratis a toda Colombia</p>
-                <p className="font-body text-sm text-chalk/60">En prendas de más de $70.000 · Despacho en 1-2 días hábiles</p>
+                <p className="font-body text-sm text-chalk/60">En prendas de más de $70.000 · Producción en 3-5 días hábiles</p>
               </div>
             </div>
 

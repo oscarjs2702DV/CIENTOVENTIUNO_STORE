@@ -1,3 +1,5 @@
+import { CARRIERS, carrierLabel, productionDays, transitDays } from '../src/data/envios.js'
+
 // Correo de bienvenida. Se envía con Resend solo si están los secretos
 // RESEND_API_KEY y MAIL_FROM (p. ej. "CIENTOVENTIUNO <hola@tudominio.com>").
 // Sin ellos no se envía nada y el registro funciona igual.
@@ -158,4 +160,100 @@ ${designs.length ? `<tr><td style="padding:4px 20px 4px;color:#9a9a9a;font-size:
     }),
   })
   if (!r.ok) console.error('Aviso de venta falló', r.status, await r.text())
+}
+
+// ---------- Correos al cliente sobre su pedido ----------
+// 1) Pago recibido  2) Pedido enviado (guía)  3) Pedido entregado.
+const WHATSAPP = { link: 'https://wa.me/573026925030', label: '+57 302 692 5030' }
+
+const btn = (href, label) => `<a href="${href}" style="display:inline-block;background:#8A2BE2;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;">${label}</a>`
+
+// Plantilla común: logo, título, cuerpo (HTML ya escapado) y pie con WhatsApp.
+function customerMail({ kicker, title, body }) {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"></head>
+<body style="margin:0;padding:32px 12px;background:#0a0a0a;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#121212;border:1px solid #2a2a2a;">
+<tr><td align="center" style="padding:32px 24px 0;"><img src="${MAIL_LOGO}" width="160" height="80" alt="CIENTOVENTIUNO" style="display:block;border:0;"></td></tr>
+<tr><td style="padding:24px 28px 8px;text-align:center;">
+<p style="margin:0;color:#8A2BE2;font-size:13px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;">${kicker}</p>
+<h1 style="margin:12px 0 0;color:#ffffff;font-size:24px;line-height:1.3;">${title}</h1>
+</td></tr>
+<tr><td style="padding:8px 28px 28px;color:#d6d6d6;font-size:15px;line-height:1.6;">${body}</td></tr>
+</table>
+<p style="margin:20px 0 0;color:#777777;font-size:12px;line-height:1.6;max-width:520px;">¿Dudas? Escríbenos al WhatsApp <a href="${WHATSAPP.link}" style="color:#b57bff;">${WHATSAPP.label}</a> con la referencia de tu pedido.</p>
+</td></tr></table></body></html>`
+}
+
+const orderLink = (o) => `${SITE}/?pedido=${encodeURIComponent(o.reference)}`
+const firstName = (b) => esc(String(b.name || '').trim().split(/\s+/)[0] || '')
+const itemsHtml = (items) => items.map((i) => `${i.qty} × ${esc(i.name)} · ${esc(i.color)}${i.size ? ' · Talla ' + esc(i.size) : ''}`).join('<br>')
+const box = (inner) => `<div style="margin:18px 0;padding:16px;background:#1b1b1b;border:1px solid #2a2a2a;">${inner}</div>`
+
+async function mailCustomer(env, order, subject, html, text) {
+  if (!mailReady(env)) return false
+  const b = JSON.parse(order.buyer)
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [b.email], reply_to: SALES_EMAIL, subject: `${b.test ? '[PRUEBA] ' : ''}${subject}`, html, text }),
+  })
+  if (!r.ok) {
+    console.error('Correo al cliente falló', r.status, await r.text())
+    return false
+  }
+  return true
+}
+
+// 1) Apenas se aprueba el pago.
+export function sendPaidEmail(env, order) {
+  const b = JSON.parse(order.buyer)
+  const items = JSON.parse(order.items)
+  const days = productionDays(items)
+  const pay = order.balance > 0
+    ? `Pagaste <b style="color:#fff;">${cop(order.pay_now)}</b> por Wompi. El saldo de <b style="color:#fff;">${cop(order.balance)}</b> lo pagas cuando recibas tu pedido.`
+    : `Total pagado: <b style="color:#fff;">${cop(order.total)}</b>.`
+  const body = `<p style="margin:0;">Hola ${firstName(b)}, recibimos tu pago y tu pedido ya entró a producción.</p>
+${box(`<p style="margin:0 0 8px;color:#9a9a9a;font-size:13px;">Pedido ${esc(order.reference)}</p><p style="margin:0;color:#fff;">${itemsHtml(items)}</p><p style="margin:12px 0 0;">${pay}</p>`)}
+<p style="margin:0;"><b style="color:#fff;">¿Qué sigue?</b></p>
+<p style="margin:8px 0 0;">1. Hacemos tu pedido en <b style="color:#fff;">${days} días hábiles</b>.</p>
+<p style="margin:4px 0 0;">2. Cuando lo entreguemos a la transportadora, te enviamos <b style="color:#fff;">a este correo</b> el número de guía para que veas dónde va.</p>
+<p style="margin:16px 0 0;color:#9a9a9a;font-size:13px;">Mantente pendiente de tu correo y revisa también la carpeta de spam o promociones.</p>
+<p style="margin:24px 0 0;text-align:center;">${btn(orderLink(order), 'Ver mi pedido')}</p>`
+  const text = `Hola, recibimos tu pago del pedido ${order.reference} y ya entró a producción. Lo hacemos en ${days} días hábiles. Cuando lo enviemos te llegará a este correo el número de guía. Revisa también spam. Ver tu pedido: ${orderLink(order)}`
+  return mailCustomer(env, order, `Recibimos tu pago · Pedido ${order.reference}`,
+    customerMail({ kicker: 'Pago recibido', title: '¡Gracias por tu compra!', body }), text)
+}
+
+// 2) Al marcarlo enviado en el panel.
+export function sendShippedEmail(env, order) {
+  const b = JSON.parse(order.buyer)
+  const carrier = carrierLabel({ carrier: order.carrier, carrierName: order.carrier_name })
+  const url = CARRIERS[order.carrier]?.url
+  const saldo = order.balance > 0
+    ? `<p style="margin:16px 0 0;color:#fff;">Recuerda tener listo el saldo de <b>${cop(order.balance)}</b> para pagarlo al recibir.</p>` : ''
+  const envio = b.shippingOnDelivery
+    ? `<p style="margin:16px 0 0;">El valor del envío lo pagas directamente a ${esc(carrier)} al recibir.</p>` : ''
+  const body = `<p style="margin:0;">Hola ${firstName(b)}, tu pedido <b style="color:#fff;">${esc(order.reference)}</b> ya salió con <b style="color:#fff;">${esc(carrier)}</b>.</p>
+${box(`<p style="margin:0;color:#9a9a9a;font-size:13px;text-align:center;">Número de guía</p><p style="margin:8px 0 0;color:#fff;font-size:28px;font-weight:900;letter-spacing:3px;text-align:center;">${esc(order.tracking)}</p>`)}
+<p style="margin:0;">${url ? 'Copia este número y pégalo en la página de rastreo para ver dónde va tu paquete.' : `Con este número puedes consultar tu envío en la página de ${esc(carrier)}.`}</p>
+<p style="margin:12px 0 0;">Tiempo aproximado de entrega: <b style="color:#fff;">${transitDays(b)}</b>.</p>
+<p style="margin:8px 0 0;color:#9a9a9a;font-size:13px;">Dirección: ${esc(b.address)}, ${esc(b.city)}, ${esc(b.department)}</p>
+${saldo}${envio}
+${url ? `<p style="margin:24px 0 0;text-align:center;">${btn(url, `Rastrear en ${esc(carrier)}`)}</p>` : ''}
+<p style="margin:16px 0 0;text-align:center;"><a href="${orderLink(order)}" style="color:#b57bff;font-size:14px;">Ver mi pedido</a></p>`
+  const text = `Tu pedido ${order.reference} ya salió con ${carrier}. Número de guía: ${order.tracking}. ${url ? 'Rastréalo en ' + url + '. ' : ''}Tiempo aproximado: ${transitDays(b)}.${order.balance > 0 ? ` Ten listo el saldo de ${cop(order.balance)} para pagar al recibir.` : ''}`
+  return mailCustomer(env, order, `Tu pedido va en camino · Guía ${order.tracking}`,
+    customerMail({ kicker: 'Pedido enviado', title: 'Tu pedido va en camino', body }), text)
+}
+
+// 3) Al marcarlo entregado.
+export function sendDeliveredEmail(env, order) {
+  const b = JSON.parse(order.buyer)
+  const body = `<p style="margin:0;">Hola ${firstName(b)}, tu pedido <b style="color:#fff;">${esc(order.reference)}</b> ya fue entregado. Esperamos que lo disfrutes.</p>
+<p style="margin:16px 0 0;">Si algo no está bien con tu prenda, escríbenos y lo solucionamos. Y si te gustó, nos encantaría verte con ella: etiquétanos en Instagram.</p>
+<p style="margin:24px 0 0;text-align:center;">${btn(SITE + '/', 'Ir a la tienda')}</p>`
+  const text = `Tu pedido ${order.reference} ya fue entregado. ¡Gracias por comprar en CIENTOVENTIUNO! Si algo no está bien, escríbenos.`
+  return mailCustomer(env, order, `Tu pedido fue entregado · ${order.reference}`,
+    customerMail({ kicker: 'Pedido entregado', title: '¡Gracias por comprar en CIENTOVENTIUNO!', body }), text)
 }

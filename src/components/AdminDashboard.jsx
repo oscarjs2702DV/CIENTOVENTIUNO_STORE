@@ -237,7 +237,8 @@ function Fulfillment({ order: o, onSaved }) {
       const res = await updateOrderStage(o.reference, body)
       onSaved(res)
       setForm(false)
-      if (done) toast({ message: res.emailed ? `${done} Le enviamos el correo al cliente.` : done, type: 'success' })
+      if (res.emailError) setError(`${done} Pero el correo al cliente no se pudo enviar (${res.emailError}). Avísale por WhatsApp.`)
+      else if (done) toast({ message: res.emailed ? `${done} Le enviamos el correo al cliente.` : done, type: 'success' })
     } catch (e) {
       setError(e.message)
     } finally {

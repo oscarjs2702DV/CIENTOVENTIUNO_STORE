@@ -191,7 +191,7 @@ const itemsHtml = (items) => items.map((i) => `${i.qty} × ${esc(i.name)} · ${e
 const box = (inner) => `<div style="margin:18px 0;padding:16px;background:#1b1b1b;border:1px solid #2a2a2a;">${inner}</div>`
 
 async function mailCustomer(env, order, subject, html, text) {
-  if (!mailReady(env)) return false
+  if (!mailReady(env)) throw new Error('el servicio de correo no está configurado')
   const b = JSON.parse(order.buyer)
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -199,8 +199,9 @@ async function mailCustomer(env, order, subject, html, text) {
     body: JSON.stringify({ from: env.MAIL_FROM, to: [b.email], reply_to: SALES_EMAIL, subject: `${b.test ? '[PRUEBA] ' : ''}${subject}`, html, text }),
   })
   if (!r.ok) {
-    console.error('Correo al cliente falló', r.status, await r.text())
-    return false
+    const detail = await r.text()
+    console.error('Correo al cliente falló', r.status, detail)
+    throw new Error(`Resend respondió ${r.status}: ${detail.slice(0, 160)}`)
   }
   return true
 }

@@ -310,14 +310,16 @@ export async function updateFulfillment(env, ref, body) {
     .bind(...cols.map((c) => sets[c]), now, ref).run()
   const updated = { ...order, ...sets }
   let emailed = false
+  let emailError = null
   if (mail) {
     try {
       emailed = await (mail === 'enviado' ? sendShippedEmail : sendDeliveredEmail)(env, updated)
     } catch (err) {
       console.error('Correo de seguimiento falló', err)
+      emailError = String(err?.message || err).slice(0, 200)
     }
   }
-  return { ...publicOrder(updated), buyer: JSON.parse(updated.buyer), emailed }
+  return { ...publicOrder(updated), buyer: JSON.parse(updated.buyer), emailed, emailError }
 }
 
 export async function handleOrders(request, env, url, readJson, json, currentCustomer) {

@@ -29,17 +29,52 @@ const MAX_FILE = 10 * 1024 * 1024
 const TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 const title = 'font-display text-xl uppercase tracking-widest2 text-white'
-const step = 'flex h-8 w-8 flex-shrink-0 items-center justify-center bg-grape font-display text-lg text-white'
+const VIEW_H = 'h-[44vh] min-h-[300px] lg:h-[calc(100vh-9rem)] lg:min-h-[480px]'
 
-function Step({ n, label, children }) {
+// Tarjeta de cada paso: entra con animación y el número se vuelve un chulo cuando está listo.
+function Step({ n, label, done, aside, delay = 0, children }) {
   return (
-    <div>
+    <div
+      className="animate-promoIn rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]"
+      style={{ animationDelay: `${delay}ms` }}
+    >
       <div className="mb-4 flex items-center gap-3">
-        <span className={step}>{n}</span>
+        <span
+          className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full font-display text-lg text-white transition-all duration-300 ${
+            done ? 'bg-emerald-500 shadow-[0_0_14px_rgba(16,185,129,0.5)]' : 'bg-gradient-to-br from-grape to-plum shadow-[0_0_14px_rgba(138,43,226,0.5)]'
+          }`}
+        >
+          {done ? <Check size={18} strokeWidth={3} /> : n}
+        </span>
         <h2 className={title}>{label}</h2>
+        {aside && <span className="ml-auto">{aside}</span>}
       </div>
       {children}
     </div>
+  )
+}
+
+// Dibujo pequeño de la prenda con la zona marcada.
+const SHAPES = {
+  corta: 'M14 4 L8 6 L2 13 L7 17.5 L10 15 L10 36 L30 36 L30 15 L33 17.5 L38 13 L32 6 L26 4 Q20 8.5 14 4 Z',
+  larga: 'M14 4 L8 6 L4.5 12 L1.5 34 L6.5 35 L9.5 17 L10 36 L30 36 L30.5 17 L33.5 35 L38.5 34 L35.5 12 L32 6 L26 4 Q20 8.5 14 4 Z',
+}
+const MARKS = {
+  centro: () => <rect x="14" y="12.5" width="12" height="10" rx="1" />,
+  corazon: () => <rect x="23" y="10.5" width="4.5" height="4.5" rx="0.8" />,
+  manga: (long) => (long ? <circle cx="35.4" cy="19" r="2.3" /> : <circle cx="34.5" cy="12.5" r="2.3" />),
+  abajo: () => <rect x="12" y="29" width="4.5" height="4.5" rx="0.8" />,
+  espalda: () => <rect x="13" y="11" width="14" height="15" rx="1" />,
+}
+function ZoneIcon({ garment, id, on }) {
+  const long = garment !== 'camiseta'
+  let d = SHAPES[long ? 'larga' : 'corta']
+  if (id === 'espalda') d = d.replace('Q20 8.5 14 4', 'Q20 6 14 4')
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true" className="h-11 w-11 flex-shrink-0">
+      <path d={d} className={`transition-colors duration-300 ${on ? 'fill-white/30 stroke-white/70' : 'fill-white/10 stroke-white/30'}`} strokeWidth="1" strokeLinejoin="round" />
+      <g className={`transition-colors duration-300 ${on ? 'animate-pulse fill-grape' : 'fill-grape/50'}`}>{MARKS[id](long)}</g>
+    </svg>
   )
 }
 
@@ -64,6 +99,8 @@ export default function DesignStudio() {
   const [lightbox, setLightbox] = useState(null)
   const [missing, setMissing] = useState(null)
   const [failed3D, setFailed3D] = useState(false)
+  const [focus, setFocus] = useState(null) // zona que se resalta en 3D
+  const [dragOver, setDragOver] = useState(false)
   const fileInput = useRef(null)
   const frontRef = useRef(null)
   const backRef = useRef(null)
@@ -123,8 +160,8 @@ export default function DesignStudio() {
   }, [garment, color, design, zones]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (e) => {
-    const f = e.target.files?.[0]
-    e.target.value = ''
+    const f = e.target.files?.[0] || e.dataTransfer?.files?.[0]
+    if (e.target.value) e.target.value = ''
     if (!f) return
     if (!TYPES.includes(f.type)) { toast.error('Sube una imagen PNG, JPG o WEBP'); return }
     if (f.size > MAX_FILE) { toast.error('La imagen pesa más de 10 MB'); return }
@@ -133,7 +170,9 @@ export default function DesignStudio() {
   }
 
   const toggleZone = (id) => {
+    const adding = !zones.includes(id)
     setZones((z) => (z.includes(id) ? z.filter((x) => x !== id) : [...z, id]))
+    if (adding) setFocus({ id, n: Date.now() })
     setMissing(null)
   }
 
@@ -242,16 +281,19 @@ export default function DesignStudio() {
           Sube tu imagen, escoge dónde quieres estamparla y mira al instante cómo queda de frente y de espaldas.
         </p>
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_420px]">
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_420px] lg:gap-10">
           {/* Vista previa */}
-          <div className="order-2 lg:order-1">
+          <div className={show3D ? 'sticky top-20 z-20 order-1 self-start lg:top-28' : 'order-2 lg:order-1'}>
             {show3D && (
-              <Suspense fallback={<div className="flex h-[62vh] min-h-[380px] items-center justify-center ring-1 ring-white/10 lg:h-[78vh]"><Loader2 size={32} className="animate-spin text-grape" /></div>}>
+              <Suspense fallback={<div className={`flex items-center justify-center rounded-2xl ring-1 ring-white/10 ${VIEW_H}`}><Loader2 size={32} className="animate-spin text-grape" /></div>}>
                 <Garment3D
+                  key={garment}
+                  className={VIEW_H}
                   garment={garment}
                   color={color}
                   design={design}
                   zones={zones}
+                  focus={focus}
                   onError={() => { setFailed3D(true); toast.info('Tu dispositivo no pudo mostrar la vista 3D; te mostramos las fotos') }}
                 />
               </Suspense>
@@ -279,14 +321,11 @@ export default function DesignStudio() {
                 </figure>
               ))}
             </div>
-            <p className="mt-4 font-body text-xs text-chalk/50">
-              {show3D ? 'Gira la prenda para verla por todos lados. ' : ''}La vista previa es una guía: el tamaño y la posición final los ajustamos contigo antes de estampar.
-            </p>
           </div>
 
           {/* Pasos */}
-          <div className="order-1 flex flex-col gap-10 lg:order-2">
-            <Step n={1} label="Escoge tu prenda">
+          <div className="order-2 flex flex-col gap-5 lg:order-2">
+            <Step n={1} label="Escoge tu prenda" done={!!size}>
               <div className="grid grid-cols-3 gap-3">
                 {Object.entries(GARMENTS).map(([key, g]) => (
                   <button
@@ -294,10 +333,13 @@ export default function DesignStudio() {
                     type="button"
                     onClick={() => setGarment(key)}
                     aria-pressed={garment === key}
-                    className={`flex flex-col items-center gap-2 p-2 ring-2 transition-all ${garment === key ? 'bg-grape/15 ring-grape' : 'ring-white/10 hover:ring-white/40'}`}
+                    className={`relative flex flex-col items-center gap-2 overflow-hidden rounded-xl p-2 ring-2 transition-all duration-300 active:scale-95 ${garment === key ? 'bg-grape/15 ring-grape shadow-[0_0_20px_rgba(138,43,226,0.35)]' : 'ring-white/10 hover:-translate-y-0.5 hover:ring-white/40'}`}
                   >
-                    <img src={basePhoto(key, 'beige', 'frente')} alt="" className="aspect-[928/1152] w-full object-cover" />
-                    <span className="text-center font-display text-sm uppercase tracking-wide text-white">{g.label}</span>
+                    <img src={basePhoto(key, 'beige', 'frente')} alt="" className="aspect-[928/1152] w-full rounded-lg object-cover" />
+                    <span className="text-center font-display text-sm uppercase leading-tight tracking-wide text-white">{g.label}</span>
+                    {can3D && MODELS_3D[key] && (
+                      <span className="absolute left-1.5 top-1.5 rounded-full bg-ink/80 px-1.5 py-0.5 font-body text-[10px] font-bold text-grape ring-1 ring-grape/50">3D</span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -314,7 +356,7 @@ export default function DesignStudio() {
                     aria-label={c.name}
                     title={c.name}
                     aria-pressed={color === c.key}
-                    className={`h-10 w-10 rounded-full ring-2 ring-offset-2 ring-offset-ink transition-all hover:scale-110 ${color === c.key ? 'ring-grape' : 'ring-white/15'}`}
+                    className={`h-10 w-10 rounded-full ring-2 ring-offset-2 ring-offset-ink transition-all duration-300 hover:scale-110 active:scale-95 ${color === c.key ? 'scale-110 ring-grape' : 'ring-white/15'}`}
                     style={{ backgroundColor: c.hex }}
                   />
                 ))}
@@ -330,7 +372,7 @@ export default function DesignStudio() {
                     type="button"
                     onClick={() => { setSize(s); setMissing(null) }}
                     aria-pressed={size === s}
-                    className={`min-w-[3.2rem] px-3 py-2 font-display text-lg uppercase tracking-widest2 transition-all ${
+                    className={`min-w-[3.2rem] rounded-lg px-3 py-2 font-display text-lg uppercase tracking-widest2 transition-all ${
                       size === s ? 'bg-grape text-white ring-2 ring-grape' : missing === 'talla' ? 'text-white ring-1 ring-red-400/70' : 'text-white ring-1 ring-white/20 hover:ring-grape'
                     }`}
                   >
@@ -340,21 +382,28 @@ export default function DesignStudio() {
               </div>
             </Step>
 
-            <Step n={2} label="Sube tu imagen">
+            <Step n={2} label="Sube tu imagen" done={!!design} delay={80}>
               <input ref={fileInput} type="file" accept={TYPES.join(',')} onChange={pick} className="hidden" />
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className={`flex w-full items-center gap-4 border border-dashed p-4 text-left transition-colors hover:border-grape ${missing === 'imagen' ? 'border-red-400/70' : 'border-white/25'}`}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => { e.preventDefault(); setDragOver(false); pick(e) }}
+                className={`group flex w-full items-center gap-4 rounded-xl border-2 border-dashed p-4 text-left transition-all duration-300 hover:border-grape hover:bg-grape/10 ${
+                  dragOver ? 'scale-[1.02] border-grape bg-grape/15' : missing === 'imagen' ? 'animate-shake border-red-400/70' : 'border-white/25'
+                }`}
               >
                 {design ? (
-                  <img src={thumb} alt="Tu imagen" className="h-16 w-16 flex-shrink-0 bg-[repeating-conic-gradient(#333_0_25%,#222_0_50%)] bg-[length:12px_12px] object-contain" />
+                  <img src={thumb} alt="Tu imagen" className="h-16 w-16 flex-shrink-0 rounded-lg bg-[repeating-conic-gradient(#333_0_25%,#222_0_50%)] bg-[length:12px_12px] object-contain" />
                 ) : (
-                  <ImagePlus size={36} className="flex-shrink-0 text-grape" />
+                  <span className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-lg bg-grape/15 text-grape transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
+                    {busy === 'preparar' ? <Loader2 size={30} className="animate-spin" /> : <ImagePlus size={30} />}
+                  </span>
                 )}
                 <span className="font-body text-sm text-chalk/80">
                   <span className="block font-display text-lg uppercase tracking-widest2 text-white">{file ? 'Cambiar imagen' : 'Subir mi imagen'}</span>
-                  {file ? file.name : 'PNG, JPG o WEBP · hasta 10 MB'}
+                  {file ? file.name : 'Toca aquí o arrastra tu imagen · PNG, JPG o WEBP hasta 10 MB'}
                 </span>
               </button>
               <label className="mt-3 flex items-center gap-3 font-body text-sm text-chalk/80">
@@ -364,40 +413,48 @@ export default function DesignStudio() {
               <p className="mt-2 font-body text-xs text-chalk/50">Para mejores resultados usa un PNG con fondo transparente y buena resolución.</p>
             </Step>
 
-            <Step n={3} label="Escoge dónde va">
-              <p className="mb-3 font-body text-sm text-chalk/60">Puedes marcar varias.</p>
-              <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 ${missing === 'zonas' ? 'animate-shake' : ''}`}>
+            <Step
+              n={3}
+              label="¿Dónde lo quieres?"
+              done={zones.length > 0}
+              delay={160}
+              aside={zones.length > 0 && (
+                <span className="rounded-full bg-grape/20 px-2.5 py-1 font-body text-xs font-semibold text-grape ring-1 ring-grape/40">
+                  {zones.length} {zones.length === 1 ? 'zona' : 'zonas'}
+                </span>
+              )}
+            >
+              <p className="mb-3 font-body text-sm text-chalk/60">
+                Puedes marcar varias.{show3D ? ' Al tocar una, la prenda gira para mostrártela.' : ''}
+              </p>
+              <div className={`grid grid-cols-2 gap-2.5 ${missing === 'zonas' ? 'animate-shake' : ''}`}>
                 {ZONES.map((z) => {
                   const on = zones.includes(z.id)
-                  const r = GARMENTS[garment].zones[z.id]
                   return (
                     <button
                       key={z.id}
                       type="button"
                       onClick={() => toggleZone(z.id)}
                       aria-pressed={on}
-                      className={`relative flex flex-col items-center gap-1 p-2 ring-2 transition-all ${on ? 'bg-grape/15 ring-grape' : 'ring-white/10 hover:ring-white/40'}`}
+                      className={`relative flex items-center gap-2.5 rounded-xl p-2.5 pr-7 text-left ring-1 transition-all duration-300 active:scale-[0.97] ${
+                        on
+                          ? 'bg-gradient-to-br from-grape/25 to-plum/20 ring-grape shadow-[0_0_18px_rgba(138,43,226,0.3)]'
+                          : 'bg-white/[0.03] ring-white/10 hover:-translate-y-0.5 hover:ring-white/35'
+                      } ${z.id === 'espalda' ? 'col-span-2' : ''}`}
                     >
-                      <span className="relative block w-full">
-                        <img src={basePhoto(garment, 'beige', z.side)} alt="" className="aspect-[928/1152] w-full object-cover opacity-80" />
-                        <span
-                          className="absolute border-2 border-grape bg-grape/40"
-                          style={{
-                            left: `${((r.cx - r.w / 2) / PHOTO_W) * 100}%`,
-                            top: `${((r.cy - r.h / 2) / PHOTO_H) * 100}%`,
-                            width: `${(r.w / PHOTO_W) * 100}%`,
-                            height: `${(r.h / PHOTO_H) * 100}%`,
-                            transform: `rotate(${r.rot}deg)`,
-                          }}
-                        />
+                      <ZoneIcon garment={garment} id={z.id} on={on} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-[15px] uppercase leading-tight tracking-wide text-white">{z.label}</span>
+                        <span className="block font-body text-[11px] leading-snug text-chalk/60">{z.sub}</span>
+                        <span className="block font-body text-xs font-semibold text-grape">+{formatCOP(z.price)}</span>
                       </span>
-                      <span className="text-center font-display text-sm uppercase leading-tight tracking-wide text-white">{z.label}</span>
-                      <span className="font-body text-xs text-chalk/60">+{formatCOP(z.price)}</span>
-                      {on && (
-                        <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-white text-grape">
-                          <Check size={13} strokeWidth={3} />
-                        </span>
-                      )}
+                      <span
+                        className={`absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all duration-300 ${
+                          on ? 'scale-110 border-grape bg-grape' : 'border-white/25'
+                        }`}
+                      >
+                        {on && <Check size={12} strokeWidth={3.5} className="text-white" />}
+                      </span>
                     </button>
                   )
                 })}
@@ -405,7 +462,7 @@ export default function DesignStudio() {
             </Step>
 
             {/* Precio y botones */}
-            <div className="border border-white/10 bg-plum/20 p-5">
+            <div className="animate-promoIn rounded-2xl border border-white/10 bg-plum/20 p-5" style={{ animationDelay: '240ms' }}>
               <dl className="space-y-1.5 font-body text-sm text-chalk/70">
                 <div className="flex justify-between"><dt>{GARMENTS[garment].label}</dt><dd>{basePrice != null ? formatCOP(basePrice) : '—'}</dd></div>
                 <div className="flex justify-between"><dt>Envío incluido</dt><dd>{formatCOP(DESIGN_BASE)}</dd></div>
@@ -435,6 +492,9 @@ export default function DesignStudio() {
               </div>
               <p className="mt-3 font-body text-xs leading-relaxed text-chalk/50">
                 En Bogotá puedes pagar la mitad ahora y la otra mitad cuando recibas tu prenda.
+              </p>
+              <p className="mt-2 font-body text-xs leading-relaxed text-chalk/50">
+                La vista previa es una guía: el tamaño y la posición final los ajustamos contigo antes de estampar.
               </p>
             </div>
           </div>

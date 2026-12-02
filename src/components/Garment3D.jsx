@@ -29,14 +29,31 @@ function placeholder() {
   return c
 }
 
-export default function Garment3D({ garment, color, design, zones, onError }) {
+// Brillo medio (lineal) de la textura del modelo, para teñirla de cualquier color.
+function meanLuminance(tex) {
+  try {
+    const c = document.createElement('canvas')
+    c.width = c.height = 64
+    const x = c.getContext('2d', { willReadFrequently: true })
+    x.drawImage(tex.image, 0, 0, 64, 64)
+    const d = x.getImageData(0, 0, 64, 64).data
+    const lin = (v) => { const k = v / 255; return k <= 0.04045 ? k / 12.92 : ((k + 0.055) / 1.055) ** 2.4 }
+    let sum = 0
+    for (let i = 0; i < d.length; i += 4) sum += 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2])
+    const m = sum / (d.length / 4)
+    return m > 0.002 ? m : null
+  } catch {
+    return null
+  }
+}
+
+export default function Garment3D({ garment, color, design, zones, focus, className = '', onError }) {
   const wrapRef = useRef(null)
   const s = useRef({}) // estado de three.js (no provoca re-render)
   const [progress, setProgress] = useState(0)
   const [ready, setReady] = useState(false)
   const [view, setView] = useState('girar')
   const [hint, setHint] = useState(true)
-  const prevZones = useRef(zones)
 
   // Montaje: escena, cámara, carga del modelo.
   useEffect(() => {
@@ -70,9 +87,11 @@ export default function Garment3D({ garment, color, design, zones, onError }) {
       uAxis: { value: ZONE_IDS.map((z) => AXIS[z]) },
       uOn: { value: ZONE_IDS.map(() => 0) },
       uTint: { value: new THREE.Color(TINTS_3D[color] || '#f2f2f2') },
-      uMeanL: { value: cfg.meanL },
+      uMeanL: { value: cfg.meanL || 0.03 },
       uMid: { value: new THREE.Vector3() },
       uSleeveX: { value: 0.3 },
+      uFocus: { value: -1 },
+      uTime: { value: 0 },
     }
     const st = s.current
     Object.assign(st, { renderer, scene, camera, controls, U, dtex, anim: null, R: null, alive: true })
@@ -97,7 +116,7 @@ export default function Garment3D({ garment, color, design, zones, onError }) {
         )
         sh.fragmentShader = `varying vec3 vWP; varying vec3 vWN;
 uniform sampler2D uDesign; uniform vec4 uRect[5]; uniform int uAxis[5]; uniform float uOn[5];
-uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSleeveX;
+uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSleeveX; uniform int uFocus; uniform float uTime;
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   float L = dot(diffuseColor.rgb, vec3(0.2126,0.7152,0.0722));
   diffuseColor.rgb = uTint*clamp(L/uMeanL,0.0,1.7);
@@ -108,11 +127,17 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
     vec2 p; bool ok;
     if(uAxis[i]==0){ p=vec2(q.x,q.y); ok = nn.z>0.1 && q.z>0.0; }
     else if(uAxis[i]==1){ p=vec2(-q.x,q.y); ok = nn.z<-0.1 && q.z<0.0; }
-    else { p=vec2(-q.z,q.y); ok = nn.x>0.0 && q.x>uSleeveX; }
+    else { p=vec2(-q.z,q.y); ok = nn.x>-0.25 && q.x>uSleeveX; }
     vec2 uv = (p-uRect[i].xy)/uRect[i].zw + 0.5;
     if(ok && uv.x>0.0 && uv.x<1.0 && uv.y>0.0 && uv.y<1.0){
       vec4 d = texture2D(uDesign, uv);
       diffuseColor.rgb = mix(diffuseColor.rgb, d.rgb, d.a);
+      if(i==uFocus){
+        // Zona recién escogida: borde lila que late.
+        float e = min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y));
+        float pulse = 0.55+0.45*sin(uTime*6.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80,0.70,1.0), (e<0.045 ? 0.95 : 0.12)*pulse);
+      }
     }
   }`)
       }
@@ -127,7 +152,11 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
       const root = g.scene
       scene.add(root)
       root.updateMatrixWorld(true)
-      root.traverse((o) => { if (o.isMesh) patch(o.material) })
+      root.traverse((o) => {
+        if (!o.isMesh) return
+        if (o.material.map && !cfg.meanL) U.uMeanL.value = meanLuminance(o.material.map) || 0.03
+        patch(o.material)
+      })
       const box = new THREE.Box3().setFromObject(root)
       const size = box.getSize(new THREE.Vector3())
       box.getCenter(U.uMid.value)
@@ -187,6 +216,7 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
         camera.position.copy(new THREE.Vector3().setFromSpherical(sp).add(controls.target))
         if (k >= 1) st.anim = null
       }
+      U.uTime.value = now / 1000
       controls.update()
       renderer.render(scene, camera)
     })
@@ -239,15 +269,23 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
       })
     }
     st.applyZones()
-    // Al marcar una zona nueva, la cámara gira para mostrarla.
-    const added = zones.find((z) => !prevZones.current.includes(z))
-    prevZones.current = zones
-    if (added && ready) goView(VIEW_OF[added])
   }, [design, zones, ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     s.current.U?.uTint.value.set(TINTS_3D[color] || '#f2f2f2')
   }, [color])
+
+  // Resalta por un momento la zona que el cliente acaba de tocar ({ id, n }: n cambia en cada toque).
+  useEffect(() => {
+    const U = s.current.U
+    if (!U) return undefined
+    const id = focus?.id
+    U.uFocus.value = id ? ZONE_IDS.indexOf(id) : -1
+    if (!id) return undefined
+    if (ready) goView(VIEW_OF[id])
+    const t = setTimeout(() => { U.uFocus.value = -1 }, 2600)
+    return () => clearTimeout(t)
+  }, [focus, ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function goView(v) {
     const st = s.current
@@ -273,7 +311,7 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
   return (
     <div
       ref={wrapRef}
-      className="relative h-[62vh] min-h-[380px] overflow-hidden ring-1 ring-white/10 lg:h-[78vh]"
+      className={`relative overflow-hidden rounded-2xl ring-1 ring-white/10 ${className}`}
       style={{ background: 'radial-gradient(120% 90% at 50% 30%, #34303f 0%, #16151b 55%, #0b0b0d 100%)' }}
     >
       {!ready && (

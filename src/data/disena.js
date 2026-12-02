@@ -15,11 +15,11 @@ export const PHOTO_H = 1152
 // "corazon" es el pecho izquierdo de quien la lleva: en la foto de frente queda a la derecha.
 // "manga" es la manga izquierda de quien la lleva (derecha en la foto de frente).
 export const ZONES = [
-  { id: 'centro', label: 'Frente centro', side: 'frente', price: ZONE_SMALL },
-  { id: 'corazon', label: 'Corazón', side: 'frente', price: ZONE_SMALL },
-  { id: 'manga', label: 'Manga', side: 'frente', price: ZONE_SMALL },
-  { id: 'abajo', label: 'Abajo a la izquierda', side: 'frente', price: ZONE_SMALL },
-  { id: 'espalda', label: 'Espalda grande', side: 'espalda', price: ZONE_BACK },
+  { id: 'centro', label: 'Frente centro', sub: 'Grande, en el pecho', side: 'frente', price: ZONE_SMALL },
+  { id: 'corazon', label: 'Corazón', sub: 'Pequeño, al lado izquierdo', side: 'frente', price: ZONE_SMALL },
+  { id: 'manga', label: 'Manga', sub: 'En la manga izquierda', side: 'frente', price: ZONE_SMALL },
+  { id: 'abajo', label: 'Abajo a la izquierda', sub: 'Pequeño, cerca al borde', side: 'frente', price: ZONE_SMALL },
+  { id: 'espalda', label: 'Espalda grande', sub: 'Toda la espalda', side: 'espalda', price: ZONE_BACK },
 ]
 export const ZONE_IDS = ZONES.map((z) => z.id)
 
@@ -62,8 +62,8 @@ export const GARMENTS = {
   },
 }
 
-// Vista 3D (por ahora solo la camiseta). Modelos en public/disena/3d/.
-// meanL: brillo medio de la textura del modelo (para teñirla de cualquier color).
+// Vista 3D. Modelos en public/disena/3d/. El brillo de la tela se mide solo al cargar
+// (meanL queda de respaldo).
 // Zonas: [cx (fracción del ancho, + = derecha en la vista de frente), cy (fracción del alto
 // desde arriba; negativa = desde abajo), ancho (fracción del ancho)]. En la manga, cx se
 // calcula solo con el centro real de la manga.
@@ -72,10 +72,20 @@ export const MODELS_3D = {
     url: '/disena/3d/camiseta.glb',
     meanL: 0.026,
     zones: {
-      centro: [0, 0.38, 0.26],
-      corazon: [0.11, 0.19, 0.08],
+      centro: [0, 0.41, 0.26],
+      corazon: [0.12, 0.245, 0.08],
       manga: [0, 0.41, 0.065],
       abajo: [-0.14, -0.16, 0.08],
+      espalda: [0, 0.40, 0.34],
+    },
+  },
+  buzo: {
+    url: '/disena/3d/buzo.glb',
+    zones: {
+      centro: [0, 0.40, 0.26],
+      corazon: [0.12, 0.245, 0.08],
+      manga: [0, 0.41, 0.065],
+      abajo: [-0.14, -0.21, 0.08],
       espalda: [0, 0.40, 0.34],
     },
   },

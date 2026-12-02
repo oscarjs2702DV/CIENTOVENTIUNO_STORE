@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Check, Download, ImagePlus, Loader2, Maximize2, MessageCircle, ShoppingBag, Truck } from 'lucide-react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, Box, Check, Download, Image as ImageIcon, ImagePlus, Loader2, Maximize2, MessageCircle, ShoppingBag, Truck } from 'lucide-react'
 import { listProducts, uploadDesign } from '../lib/api'
 import { formatCOP } from '../data/products'
 import {
-  DESIGN_BASE, GARMENTS, PHOTO_H, PHOTO_W, ZONES, basePhoto, colorKey, designPrice, zoneLabels,
+  DESIGN_BASE, GARMENTS, MODELS_3D, PHOTO_H, PHOTO_W, ZONES, basePhoto, colorKey, designPrice, zoneLabels,
 } from '../data/disena'
 import { prepareDesign, renderSide, sideBySide, toBlob } from '../lib/mockup'
 import { useCart } from '../store/cartStore'
@@ -12,6 +12,17 @@ import { useToast } from '../store/toastStore'
 import { useUI } from '../store/uiStore'
 import { HOME_TITLE } from '../lib/seo'
 import Lightbox from './Lightbox'
+
+// El visor 3D (three.js) se descarga solo cuando se usa.
+const Garment3D = lazy(() => import('./Garment3D'))
+const can3D = (() => {
+  try {
+    const c = document.createElement('canvas')
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
+  } catch {
+    return false
+  }
+})()
 
 const WHATSAPP = '573026925030'
 const MAX_FILE = 10 * 1024 * 1024
@@ -52,6 +63,8 @@ export default function DesignStudio() {
   const [busy, setBusy] = useState(null)
   const [lightbox, setLightbox] = useState(null)
   const [missing, setMissing] = useState(null)
+  const [mode, setMode] = useState(can3D ? '3d' : 'fotos')
+  const [failed3D, setFailed3D] = useState(false)
   const fileInput = useRef(null)
   const frontRef = useRef(null)
   const backRef = useRef(null)
@@ -215,6 +228,8 @@ export default function DesignStudio() {
     [lightbox != null, views], // eslint-disable-line react-hooks/exhaustive-deps
   )
   const thumb = useMemo(() => design?.toDataURL(), [design])
+  const has3D = can3D && !failed3D && !!MODELS_3D[garment]
+  const show3D = has3D && mode === '3d'
 
   return (
     <section className="px-5 pb-24 pt-32 sm:px-8 md:pt-40">
@@ -231,7 +246,33 @@ export default function DesignStudio() {
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_420px]">
           {/* Vista previa */}
           <div className="order-2 lg:order-1">
-            <div className="grid gap-4 sm:grid-cols-2">
+            {has3D && (
+              <div className="mb-4 flex gap-2">
+                {[['3d', 'Vista 3D', Box], ['fotos', 'Fotos', ImageIcon]].map(([id, label, Icon]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setMode(id)}
+                    aria-pressed={mode === id}
+                    className={`flex items-center gap-2 px-4 py-2 font-display text-base uppercase tracking-widest2 transition-all ${mode === id ? 'bg-grape text-white' : 'text-chalk/70 ring-1 ring-white/20 hover:ring-grape'}`}
+                  >
+                    <Icon size={16} /> {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {show3D && (
+              <Suspense fallback={<div className="flex h-[62vh] min-h-[380px] items-center justify-center ring-1 ring-white/10 lg:h-[78vh]"><Loader2 size={32} className="animate-spin text-grape" /></div>}>
+                <Garment3D
+                  garment={garment}
+                  color={color}
+                  design={design}
+                  zones={zones}
+                  onError={() => { setFailed3D(true); toast.info('Tu dispositivo no pudo mostrar la vista 3D; te mostramos las fotos') }}
+                />
+              </Suspense>
+            )}
+            <div className={`grid gap-4 sm:grid-cols-2 ${show3D ? 'hidden' : ''}`}>
               {[['Frente', frontRef, 0], ['Espalda', backRef, 1]].map(([label, ref, i]) => (
                 <figure key={label} className="relative">
                   <button
@@ -255,7 +296,7 @@ export default function DesignStudio() {
               ))}
             </div>
             <p className="mt-4 font-body text-xs text-chalk/50">
-              La vista previa es una guía: el tamaño y la posición final los ajustamos contigo antes de estampar.
+              {show3D ? 'Gira la prenda para verla por todos lados. ' : ''}La vista previa es una guía: el tamaño y la posición final los ajustamos contigo antes de estampar.
             </p>
           </div>
 

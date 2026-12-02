@@ -62,6 +62,29 @@ export const GARMENTS = {
   },
 }
 
+// Vista 3D (por ahora solo la camiseta). Modelos en public/disena/3d/.
+// meanL: brillo medio de la textura del modelo (para teñirla de cualquier color).
+// Zonas: [cx (fracción del ancho, + = derecha en la vista de frente), cy (fracción del alto
+// desde arriba; negativa = desde abajo), ancho (fracción del ancho)]. En la manga, cx se
+// calcula solo con el centro real de la manga.
+export const MODELS_3D = {
+  camiseta: {
+    url: '/disena/3d/camiseta.glb',
+    meanL: 0.026,
+    zones: {
+      centro: [0, 0.38, 0.26],
+      corazon: [0.11, 0.19, 0.08],
+      manga: [0, 0.41, 0.065],
+      abajo: [-0.14, -0.16, 0.08],
+      espalda: [0, 0.40, 0.34],
+    },
+  },
+}
+// Color con que se tiñe la tela en 3D, por clave de color.
+export const TINTS_3D = {
+  blanco: '#f2f2f2', lila: '#b9a4d6', azul: '#1e2a4a', negro: '#141414', beige: '#d9c7a7', rojo: '#8e1b1b', cafe: '#5a3a26',
+}
+
 // Nombre del color en la tienda ("AZÚL OSCURO", "CAFÉ") → clave de la foto base ("azul", "cafe").
 export function colorKey(colorName) {
   const s = String(colorName || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

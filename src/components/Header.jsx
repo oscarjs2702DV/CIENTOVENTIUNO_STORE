@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ShoppingBag, Menu, X, User } from 'lucide-react'
+import { ShoppingBag, Menu, Sparkles, X, User } from 'lucide-react'
 import { useCart } from '../store/cartStore'
 import { useUI } from '../store/uiStore'
 import { useCustomer } from '../store/customerStore'
@@ -65,16 +65,43 @@ export default function Header() {
     >
       <div className="mx-auto flex w-full max-w-[1920px] items-center justify-between px-4 py-4 lg:px-[100px] xl:px-[200px]">
         <button onClick={handleLogo} className="flex items-center">
-          <img
-            src="/assets/logo.webp"
-            alt="CIENTOVENTIUNO"
-            className="h-12 w-auto object-contain"
-          />
+          {view === 'disena' ? (
+            // En "Diseña la tuya" se ve el logo CV de la nueva colección, brillante.
+            <img
+              key="cv"
+              src="/assets/logo-cv.png"
+              alt="CIENTOVENTIUNO"
+              className="h-12 w-auto object-contain animate-logoIn [filter:brightness(1.45)_saturate(1.1)_drop-shadow(0_0_10px_rgba(185,164,214,0.55))]"
+            />
+          ) : (
+            <img
+              key="montana"
+              src="/assets/logo.webp"
+              alt="CIENTOVENTIUNO"
+              className="h-12 w-auto object-contain"
+            />
+          )}
         </button>
 
         <div className="flex items-center gap-4 md:gap-8">
           <nav className="hidden items-center gap-8 md:flex">
-            {links.map((l) => (
+            {links.map((l) => l.view === 'disena' ? (
+              <button
+                key={l.view}
+                onClick={() => handleNav(l.view)}
+                aria-current={view === 'disena' ? 'page' : undefined}
+                className={`group relative flex items-center gap-2 rounded-full bg-gradient-to-r from-grape to-plum px-4 py-1.5 font-display text-lg uppercase tracking-widest2 text-white shadow-[0_0_18px_rgba(138,43,226,0.55)] ring-1 ring-white/20 transition-all hover:scale-105 hover:shadow-[0_0_28px_rgba(138,43,226,0.85)] ${view === 'disena' ? 'ring-2 ring-white/60' : ''}`}
+              >
+                <Sparkles size={16} className="transition-transform group-hover:rotate-12" />
+                {l.label}
+                {view !== 'disena' && (
+                  <span className="absolute -right-1 -top-1 flex h-3 w-3">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/80" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-white" />
+                  </span>
+                )}
+              </button>
+            ) : (
               <button
                 key={l.view}
                 onClick={() => handleNav(l.view)}
@@ -136,7 +163,15 @@ export default function Header() {
               </button>
             </div>
             <nav className="flex flex-col gap-5">
-              {links.map((l) => (
+              {links.map((l) => l.view === 'disena' ? (
+                <button
+                  key={l.view}
+                  onClick={() => { handleNav(l.view); setMenuOpen(false) }}
+                  className="flex items-center gap-3 self-start rounded-full bg-gradient-to-r from-grape to-plum px-5 py-2 text-left font-display text-2xl uppercase tracking-widest2 text-white shadow-[0_0_18px_rgba(138,43,226,0.55)] ring-1 ring-white/20"
+                >
+                  <Sparkles size={20} /> {l.label}
+                </button>
+              ) : (
                 <button
                   key={l.view}
                   onClick={() => { handleNav(l.view); setMenuOpen(false) }}

@@ -5,6 +5,7 @@ import Collections from './components/Collections'
 import About from './components/About'
 import DesignBanner from './components/DesignBanner'
 import DesignStudio from './components/DesignStudio'
+import DesignPromo from './components/DesignPromo'
 import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
 import ProductDetail from './components/ProductDetail'
@@ -91,6 +92,7 @@ export default function App() {
       <Footer />
       <CartDrawer />
       <ProfileDialog />
+      <DesignPromo />
       <ToastContainer />
     </>
   )

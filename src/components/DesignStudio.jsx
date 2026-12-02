@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Box, Check, Download, Image as ImageIcon, ImagePlus, Loader2, Maximize2, MessageCircle, ShoppingBag, Truck } from 'lucide-react'
+import { ArrowLeft, Check, Download, ImagePlus, Loader2, Maximize2, MessageCircle, ShoppingBag, Truck } from 'lucide-react'
 import { listProducts, uploadDesign } from '../lib/api'
 import { formatCOP } from '../data/products'
 import {
@@ -63,7 +63,6 @@ export default function DesignStudio() {
   const [busy, setBusy] = useState(null)
   const [lightbox, setLightbox] = useState(null)
   const [missing, setMissing] = useState(null)
-  const [mode, setMode] = useState(can3D ? '3d' : 'fotos')
   const [failed3D, setFailed3D] = useState(false)
   const fileInput = useRef(null)
   const frontRef = useRef(null)
@@ -228,8 +227,8 @@ export default function DesignStudio() {
     [lightbox != null, views], // eslint-disable-line react-hooks/exhaustive-deps
   )
   const thumb = useMemo(() => design?.toDataURL(), [design])
-  const has3D = can3D && !failed3D && !!MODELS_3D[garment]
-  const show3D = has3D && mode === '3d'
+  // La camiseta se ve solo en 3D; si el equipo no puede mostrar 3D, se ven las fotos.
+  const show3D = can3D && !failed3D && !!MODELS_3D[garment]
 
   return (
     <section className="px-5 pb-24 pt-32 sm:px-8 md:pt-40">
@@ -246,21 +245,6 @@ export default function DesignStudio() {
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_420px]">
           {/* Vista previa */}
           <div className="order-2 lg:order-1">
-            {has3D && (
-              <div className="mb-4 flex gap-2">
-                {[['3d', 'Vista 3D', Box], ['fotos', 'Fotos', ImageIcon]].map(([id, label, Icon]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setMode(id)}
-                    aria-pressed={mode === id}
-                    className={`flex items-center gap-2 px-4 py-2 font-display text-base uppercase tracking-widest2 transition-all ${mode === id ? 'bg-grape text-white' : 'text-chalk/70 ring-1 ring-white/20 hover:ring-grape'}`}
-                  >
-                    <Icon size={16} /> {label}
-                  </button>
-                ))}
-              </div>
-            )}
             {show3D && (
               <Suspense fallback={<div className="flex h-[62vh] min-h-[380px] items-center justify-center ring-1 ring-white/10 lg:h-[78vh]"><Loader2 size={32} className="animate-spin text-grape" /></div>}>
                 <Garment3D

@@ -4,15 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0a0a0a',
+        // Paleta de la marca (dic-2026): negro pálido, morado oscuro, color principal,
+        // morado claro y blanco hueso.
+        ink: '#0D0D0D',
         plum: '#310A5D',
-        grape: '#8A2BE2',
-        grapeDark: '#6D1FB8',
-        chalk: '#e0e0e0',
+        grape: '#A12AF2',
+        grapeDark: '#8A2BE2',
+        lila: '#D4ADFC',
+        chalk: '#F5F5F5',
       },
       fontFamily: {
         display: ['"Bebas Neue"', 'sans-serif'],
-        script: ['"Satisfy"', 'cursive'],
+        script: ['"The Nautigal"', 'cursive'],
         body: ['Inter', 'sans-serif'],
       },
       letterSpacing: {

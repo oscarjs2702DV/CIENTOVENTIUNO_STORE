@@ -70,7 +70,7 @@ export default function InfoPage() {
         </aside>
 
         <article className="max-w-3xl">
-          <span className="font-script text-3xl text-grape">{page.kicker}</span>
+          <span className="font-script text-4xl text-lila md:text-5xl">{page.kicker}</span>
           <h1 className="section-title mt-2">{page.title}</h1>
           {page.updated && (
             <p className="mt-3 font-body text-xs uppercase tracking-widest2 text-chalk/40">

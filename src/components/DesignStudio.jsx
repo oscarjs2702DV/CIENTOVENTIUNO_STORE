@@ -343,7 +343,7 @@ export default function DesignStudio() {
         <button onClick={goBack} className="flex items-center gap-2 font-body text-sm text-chalk/60 transition-colors hover:text-grape">
           <ArrowLeft size={16} /> Volver
         </button>
-        <span className="mt-6 block font-script text-3xl text-grape">Hazlo aquí</span>
+        <span className="mt-6 block font-script text-4xl text-lila md:text-5xl">Hazlo aquí</span>
         <h1 className="section-title mt-1">Diseña tu propia prenda</h1>
         <p className="mt-4 max-w-2xl font-body text-chalk/75">
           Sube tu imagen, escoge dónde quieres estamparla y mira al instante cómo queda de frente y de espaldas.

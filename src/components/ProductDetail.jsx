@@ -272,7 +272,7 @@ export default function ProductDetail() {
           {/* Right: purchase info */}
           <div className="flex flex-col gap-6">
             <div>
-              <span className="font-script text-2xl text-grape">{product.category}</span>
+              <span className="font-script text-3xl text-lila">{product.category}</span>
               <h1 className="mt-1 font-display text-4xl uppercase tracking-widest2 text-white sm:text-5xl">{product.name}</h1>
             </div>
 

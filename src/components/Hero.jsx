@@ -13,8 +13,8 @@ export default function Hero() {
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${heroBg})` }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/60 to-ink" />
-      <div className="absolute inset-0 bg-ink/40" />
+      <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/40 to-ink" />
+      <div className="absolute inset-0 bg-ink/25" />
 
       <div className="absolute left-1/2 top-1/2 z-10 flex w-full max-w-6xl -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center px-4 text-center">
           {/* El tamaño crece con el ancho de pantalla para que la palabra nunca se salga.
@@ -23,7 +23,7 @@ export default function Hero() {
             CIENTOVENTIUNO
           </h1>
 
-          <p className="mt-8 font-script text-2xl leading-snug text-chalk opacity-0 animate-riseUp [animation-delay:0.6s] sm:text-3xl md:text-4xl">
+          <p className="mt-8 font-script text-3xl leading-snug text-white opacity-0 animate-riseUp [animation-delay:0.6s] sm:text-4xl md:text-5xl">
             Viste con propósito, camina con gracia
             <br className="hidden sm:block" /> y transforma tus prendas en un
             testimonio

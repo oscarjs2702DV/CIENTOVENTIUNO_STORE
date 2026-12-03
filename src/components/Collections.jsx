@@ -202,7 +202,7 @@ export default function Collections() {
     <section id="colecciones" className="bg-ink px-5 py-24 sm:px-8 md:py-32">
       <div className="mx-auto max-w-7xl">
         <Reveal className="mb-14 text-center">
-          <span className="font-script text-3xl text-grape">Colecciones</span>
+          <span className="font-script text-4xl text-lila md:text-5xl">Colecciones</span>
           <h2 className="section-title mt-2">La Tienda</h2>
           <p className="mx-auto mt-4 max-w-xl font-body text-chalk/70">
             Piezas diseñadas en Bogotá. Ediciones limitadas, cortes oversize y

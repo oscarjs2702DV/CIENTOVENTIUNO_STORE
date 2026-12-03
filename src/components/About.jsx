@@ -28,7 +28,7 @@ export default function About() {
         </Reveal>
 
         <Reveal delay={150} className="order-1 md:order-2">
-          <span className="font-script text-3xl text-grape">Quiénes somos</span>
+          <span className="font-script text-4xl text-lila md:text-5xl">Quiénes somos</span>
           <h2 className="section-title mt-2">Streetwear con propósito</h2>
           <div className="mt-6 space-y-4 font-body text-chalk/85">
             <p>

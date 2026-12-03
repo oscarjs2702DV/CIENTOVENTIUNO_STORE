@@ -23,7 +23,7 @@ export default function Footer() {
             <span className="font-display text-3xl uppercase tracking-widest3 text-white">
               CientoVentiuno
             </span>
-            <p className="mt-4 font-script text-2xl text-grape">
+            <p className="mt-4 font-script text-3xl text-lila">
               Viste con propósito
             </p>
             <p className="mt-3 font-body text-sm text-chalk/60">

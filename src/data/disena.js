@@ -2,8 +2,10 @@
 // Lo usan la página (para dibujar y mostrar el precio) y el servidor (para cobrar),
 // así el precio que se ve y el que se cobra siempre son el mismo.
 
-// Envío incluido en cada prenda personalizada (el envío del pedido sale "Gratis").
-export const DESIGN_BASE = 10000
+// Envío de cada prenda personalizada: gratis si la prenda con sus ubicaciones pasa de
+// DESIGN_FREE_FROM; si no, se suma DESIGN_SHIPPING a su precio (el envío del pedido sale "Gratis").
+export const DESIGN_FREE_FROM = 70000
+export const DESIGN_SHIPPING = 12000
 export const ZONE_SMALL = 6000
 export const ZONE_BACK = 12000
 
@@ -23,11 +25,31 @@ export const ZONES = [
 ]
 export const ZONE_IDS = ZONES.map((z) => z.id)
 
+// Colores para personalizar (iguales en las 3 prendas). name = como se ve en la tienda,
+// hex = muestra del círculo, tint = color con que se tiñe la tela en 3D.
+// match: palabras que reconocen el color en el nombre de la tienda (se revisan en este orden).
+export const COLORS = [
+  { key: 'blanco', name: 'BLANCO', hex: '#f2f0ee', tint: '#f2f2f2', match: ['blanco'] },
+  { key: 'crema', name: 'CREMA', hex: '#fffdd0', tint: '#fffdd0', match: ['crema'] },
+  { key: 'amarillo', name: 'AMARILLO', hex: '#ffca42', tint: '#ffca42', match: ['amarillo'] },
+  { key: 'beige', name: 'BEIGE', hex: '#ccb9a0', tint: '#d9c7a7', match: ['beige'] },
+  { key: 'lila', name: 'LILA', hex: '#8e7497', tint: '#b9a4d6', match: ['lila'] },
+  { key: 'aguamarina', name: 'AGUAMARINA', hex: '#adf7f7', tint: '#adf7f7', match: ['aguamarina'] },
+  { key: 'cielo', name: 'AZUL CIELO', hex: '#8ad8ff', tint: '#8ad8ff', match: ['cielo'] },
+  { key: 'azul', name: 'AZUL OSCURO', hex: '#003461', tint: '#1e2a4a', match: ['azul'] },
+  { key: 'verde', name: 'VERDE BOSQUE', hex: '#193d12', tint: '#193d12', match: ['verde'] },
+  { key: 'rojo', name: 'ROJO', hex: '#a72b2c', tint: '#8e1b1b', match: ['rojo'] },
+  { key: 'vinotinto', name: 'VINOTINTO', hex: '#630e0e', tint: '#630e0e', match: ['vinotinto', 'vino'] },
+  { key: 'cafe', name: 'CAFÉ', hex: '#664733', tint: '#5a3a26', match: ['cafe'] },
+  { key: 'negro', name: 'NEGRO', hex: '#292a2c', tint: '#141414', match: ['negro'] },
+]
+export const COLOR_KEYS = COLORS.map((c) => c.key)
+
 export const GARMENTS = {
   camiseta: {
     label: 'Camiseta oversize',
     productId: 'dcf80d3f-9d9b-4e22-8f90-11de0099220f',
-    colors: ['blanco', 'lila', 'azul', 'negro', 'beige', 'rojo', 'cafe'],
+    colors: COLOR_KEYS,
     zones: {
       centro: { cx: 465, cy: 600, w: 230, h: 230, rot: 0 },
       corazon: { cx: 572, cy: 438, w: 78, h: 78, rot: 0 },
@@ -39,7 +61,7 @@ export const GARMENTS = {
   buzo: {
     label: 'Buso de algodón perchado',
     productId: 'a23f50f9-e104-488d-a27c-fb71887bdb03',
-    colors: ['azul', 'lila', 'negro', 'beige', 'rojo', 'cafe'],
+    colors: COLOR_KEYS,
     zones: {
       centro: { cx: 460, cy: 530, w: 230, h: 220, rot: 0 },
       corazon: { cx: 568, cy: 372, w: 76, h: 76, rot: 0 },
@@ -51,7 +73,7 @@ export const GARMENTS = {
   hoodie: {
     label: 'Hoodie',
     productId: 'e4e5acfa-02e8-47d4-9b12-0e03511c470f',
-    colors: ['lila', 'negro', 'beige', 'rojo', 'cafe'],
+    colors: COLOR_KEYS,
     zones: {
       centro: { cx: 465, cy: 565, w: 210, h: 190, rot: 0 },
       corazon: { cx: 592, cy: 420, w: 72, h: 72, rot: 0 },
@@ -101,25 +123,29 @@ export const MODELS_3D = {
   },
 }
 // Color con que se tiñe la tela en 3D, por clave de color.
-export const TINTS_3D = {
-  blanco: '#f2f2f2', lila: '#b9a4d6', azul: '#1e2a4a', negro: '#141414', beige: '#d9c7a7', rojo: '#8e1b1b', cafe: '#5a3a26',
-}
+export const TINTS_3D = Object.fromEntries(COLORS.map((c) => [c.key, c.tint]))
 
-// Nombre del color en la tienda ("AZÚL OSCURO", "CAFÉ") → clave de la foto base ("azul", "cafe").
+// Nombre del color en la tienda ("AZÚL OSCURO", "AZUL CIELO", "CAFÉ") → clave ("azul", "cielo", "cafe").
+// Cielo va antes que azul en COLORS, así "AZUL CIELO" no se confunde con el azul oscuro.
 export function colorKey(colorName) {
   const s = String(colorName || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  return ['blanco', 'lila', 'azul', 'negro', 'beige', 'rojo', 'cafe'].find((k) => s.includes(k)) || null
+  return COLORS.find((c) => c.match.some((m) => s.includes(m)))?.key || null
 }
+export const colorByKey = (key) => COLORS.find((c) => c.key === key) || null
 
 export const basePhoto = (garment, color, side) => `/disena/${garment}-${color}-${side}.webp`
 
 export const garmentByProduct = (productId) =>
   Object.keys(GARMENTS).find((g) => GARMENTS[g].productId === productId) || null
 
-// Precio de una prenda personalizada (sin contar la cantidad).
-export function designPrice(basePrice, zones) {
+// Precio de una prenda personalizada (sin contar la cantidad):
+// prenda + ubicaciones, y el envío solo si eso no pasa de DESIGN_FREE_FROM.
+export function designBreakdown(basePrice, zones) {
   const z = ZONES.filter((x) => zones.includes(x.id))
-  return basePrice + DESIGN_BASE + z.reduce((s, x) => s + x.price, 0)
+  const subtotal = basePrice + z.reduce((s, x) => s + x.price, 0)
+  const shipping = subtotal > DESIGN_FREE_FROM ? 0 : DESIGN_SHIPPING
+  return { subtotal, shipping, total: subtotal + shipping }
 }
+export const designPrice = (basePrice, zones) => designBreakdown(basePrice, zones).total
 
 export const zoneLabels = (zones) => ZONES.filter((z) => zones.includes(z.id)).map((z) => z.label)

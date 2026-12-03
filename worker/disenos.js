@@ -1,13 +1,22 @@
 // "Diseña la tuya": guarda la imagen del cliente y sus dos mock-ups.
-// - POST /api/disenos  (cliente con sesión) recibe original, frente y espalda; devuelve { designId }.
-// Las imágenes quedan en el KV de fotos y se ven en /img/diseno-<id>-original.png, -frente.webp y -espalda.webp.
-// El registro diseno-<id>-info (sin extensión, no se publica) dice de qué cliente es.
+// - POST /api/disenos  (cliente con sesión) recibe frente, espalda y las imágenes del cliente:
+//   original (la principal, que usan las zonas sin imagen propia) y original-<zona> (la imagen propia
+//   de esa zona). Se necesita al menos una. Devuelve { designId }.
+// Las imágenes quedan en el KV de fotos y se ven en /img/diseno-<id>-original.png, -original-<zona>.png,
+// -frente.webp y -espalda.webp.
+// El registro diseno-<id>-info (sin extensión, no se publica) dice de qué cliente es, si hay imagen
+// principal (main) y qué zonas tienen imagen propia (own).
 
 import { OrderError } from './orders.js'
+import { ZONE_IDS } from '../src/data/disena.js'
 
-const MAX_TOTAL = 6 * 1024 * 1024
-const LIMITS = { original: 4 * 1024 * 1024, frente: 1536 * 1024, espalda: 1536 * 1024 }
-const NAMES = { original: 'original.png', frente: 'frente.webp', espalda: 'espalda.webp' }
+const MAX_TOTAL = 24 * 1024 * 1024
+const ORIGINAL_MAX = 4 * 1024 * 1024
+const MOCKUP_MAX = 1536 * 1024
+const NAMES = {
+  original: 'original.png', frente: 'frente.webp', espalda: 'espalda.webp',
+  ...Object.fromEntries(ZONE_IDS.map((z) => [`original-${z}`, `original-${z}.png`])),
+}
 const PER_DAY = 20
 const KEEP_DAYS = 400 // los diseños se guardan un poco más de un año
 
@@ -24,11 +33,10 @@ function sniff(buf) {
   return null
 }
 
-// El diseño existe y es de este cliente.
-export async function designOwnedBy(env, id, customerId) {
-  if (!DESIGN_ID.test(String(id))) return false
-  const info = await env.FOTOS.get(`diseno-${id}-info`, 'json')
-  return info?.customer === customerId
+// Datos guardados del diseño ({ customer, main, own }) o null si no existe.
+export async function designInfo(env, id) {
+  if (!DESIGN_ID.test(String(id))) return null
+  return env.FOTOS.get(`diseno-${id}-info`, 'json')
 }
 
 export async function handleDesigns(request, env, url, json, currentCustomer) {
@@ -49,22 +57,27 @@ export async function handleDesigns(request, env, url, json, currentCustomer) {
   let form
   try { form = await request.formData() } catch { throw new OrderError('Datos no válidos') }
   const parts = {}
-  for (const part of Object.keys(LIMITS)) {
+  for (const part of Object.keys(NAMES)) {
     const f = form.get(part)
+    const optional = part.startsWith('original')
+    if (!f && optional) continue
     if (!f || typeof f === 'string') throw new OrderError('Falta una imagen del diseño')
     const data = await f.arrayBuffer()
-    if (!data.byteLength || data.byteLength > LIMITS[part]) throw new OrderError('Una imagen del diseño pesa demasiado', 413)
+    if (!data.byteLength || data.byteLength > (optional ? ORIGINAL_MAX : MOCKUP_MAX)) throw new OrderError('Una imagen del diseño pesa demasiado', 413)
     const type = sniff(data)
     if (!type) throw new OrderError('Formato de imagen no permitido')
     parts[part] = { data, type }
   }
+
+  const own = ZONE_IDS.filter((z) => parts[`original-${z}`])
+  if (!parts.original && !own.length) throw new OrderError('Falta la imagen de tu diseño')
 
   const id = crypto.randomUUID()
   const ttl = { expirationTtl: KEEP_DAYS * 86400 }
   await Promise.all([
     ...Object.entries(parts).map(([part, { data, type }]) =>
       env.FOTOS.put(`diseno-${id}-${NAMES[part]}`, data, { ...ttl, metadata: { type } })),
-    env.FOTOS.put(`diseno-${id}-info`, JSON.stringify({ customer: customer.id, createdAt: new Date().toISOString() }), ttl),
+    env.FOTOS.put(`diseno-${id}-info`, JSON.stringify({ customer: customer.id, main: !!parts.original, own, createdAt: new Date().toISOString() }), ttl),
     env.FOTOS.put(countKey, String(count + 1), { expirationTtl: 2 * 86400 }),
   ])
   return json({ designId: id }, 201)

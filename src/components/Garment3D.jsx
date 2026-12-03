@@ -15,19 +15,23 @@ const AXIS = { centro: 0, corazon: 0, abajo: 0, espalda: 1, manga: 2 } // 0 fren
 const VIEW_OF = { centro: 'frente', corazon: 'frente', abajo: 'frente', espalda: 'espalda', manga: 'lado' }
 const VIEWS = [['frente', 'Frente'], ['lado', 'Lado'], ['espalda', 'Espalda'], ['girar', '↻ Girar']]
 
-// Recuadro lila que marca la zona mientras el cliente no ha subido imagen.
-function placeholder() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 256
-  const x = c.getContext('2d')
+// Recuadro lila que marca la zona mientras no tiene imagen.
+function drawPlaceholder(x, x0, y0, size) {
+  const k = size / 256
   x.fillStyle = 'rgba(143,116,196,0.35)'
-  x.fillRect(0, 0, 256, 256)
+  x.fillRect(x0, y0, size, size)
   x.strokeStyle = 'rgba(143,116,196,0.95)'
-  x.lineWidth = 14
-  x.setLineDash([28, 18])
-  x.strokeRect(7, 7, 242, 242)
-  return c
+  x.lineWidth = 14 * k
+  x.setLineDash([28 * k, 18 * k])
+  x.strokeRect(x0 + 7 * k, y0 + 7 * k, size - 14 * k, size - 14 * k)
+  x.setLineDash([])
 }
+
+// Todas las imágenes van en una sola textura (atlas): una casilla por zona, 3 columnas x 2 filas.
+// Cada imagen se estira a su casilla; el recuadro de la zona en 3D usa su forma real, así no se deforma.
+const COLS = 3
+const ROWS = 2
+const PAD = 16 // margen de cada casilla, para que una imagen no se mezcle con la vecina
 
 // Brillo medio (lineal) de la textura del modelo, para teñirla de cualquier color.
 function meanLuminance(tex) {
@@ -47,7 +51,8 @@ function meanLuminance(tex) {
   }
 }
 
-export default function Garment3D({ garment, color, design, zones, focus, className = '', onError }) {
+// designs: { [zona]: canvas } con la imagen de cada zona.
+export default function Garment3D({ garment, color, designs, zones, focus, className = '', onError }) {
   const wrapRef = useRef(null)
   const s = useRef({}) // estado de three.js (no provoca re-render)
   const [progress, setProgress] = useState(0)
@@ -78,11 +83,26 @@ export default function Garment3D({ garment, color, design, zones, focus, classN
     const controls = new OrbitControls(camera, renderer.domElement)
     Object.assign(controls, { enableDamping: true, autoRotate: true, autoRotateSpeed: 1.2, enablePan: false })
 
-    const dtex = new THREE.CanvasTexture(placeholder())
+    const cell = renderer.capabilities.maxTextureSize >= 4096 ? 1024 : 512
+    const atlas = document.createElement('canvas')
+    atlas.width = COLS * cell
+    atlas.height = ROWS * cell
+    const dtex = new THREE.CanvasTexture(atlas)
     dtex.colorSpace = THREE.SRGBColorSpace
     dtex.anisotropy = 8
+    // Casilla de cada zona en coordenadas de la textura (la textura va volteada en y).
+    const cells = ZONE_IDS.map((_, i) => {
+      const col = i % COLS
+      const row = Math.floor(i / COLS)
+      const inner = cell - 2 * PAD
+      return new THREE.Vector4(
+        (col * cell + PAD) / atlas.width, 1 - (row * cell + cell - PAD) / atlas.height,
+        inner / atlas.width, inner / atlas.height,
+      )
+    })
     const U = {
       uDesign: { value: dtex },
+      uCell: { value: cells },
       uRect: { value: ZONE_IDS.map(() => new THREE.Vector4()) },
       uAxis: { value: ZONE_IDS.map((z) => AXIS[z]) },
       uOn: { value: ZONE_IDS.map(() => 0) },
@@ -94,7 +114,7 @@ export default function Garment3D({ garment, color, design, zones, focus, classN
       uTime: { value: 0 },
     }
     const st = s.current
-    Object.assign(st, { renderer, scene, camera, controls, U, dtex, anim: null, R: null, alive: true })
+    Object.assign(st, { renderer, scene, camera, controls, U, dtex, atlas, cell, anim: null, R: null, alive: true })
 
     const resize = () => {
       const w = wrap.clientWidth
@@ -115,7 +135,7 @@ export default function Garment3D({ garment, color, design, zones, focus, classN
           '#include <project_vertex>\n vWP=(modelMatrix*vec4(transformed,1.0)).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal);',
         )
         sh.fragmentShader = `varying vec3 vWP; varying vec3 vWN;
-uniform sampler2D uDesign; uniform vec4 uRect[5]; uniform int uAxis[5]; uniform float uOn[5];
+uniform sampler2D uDesign; uniform vec4 uCell[5]; uniform vec4 uRect[5]; uniform int uAxis[5]; uniform float uOn[5];
 uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSleeveX; uniform int uFocus; uniform float uTime;
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   float L = dot(diffuseColor.rgb, vec3(0.2126,0.7152,0.0722));
@@ -130,7 +150,7 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
     else { p=vec2(-q.z,q.y); ok = nn.x>-0.25 && q.x>uSleeveX; }
     vec2 uv = (p-uRect[i].xy)/uRect[i].zw + 0.5;
     if(ok && uv.x>0.0 && uv.x<1.0 && uv.y>0.0 && uv.y<1.0){
-      vec4 d = texture2D(uDesign, uv);
+      vec4 d = texture2D(uDesign, uCell[i].xy + uv*uCell[i].zw);
       diffuseColor.rgb = mix(diffuseColor.rgb, d.rgb, d.a);
       if(i==uFocus){
         // Zona recién escogida: borde lila que late.
@@ -250,25 +270,29 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
     }
   }, [garment]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Zonas e imagen: se recalcula el tamaño de cada recuadro según la forma de la imagen.
+  // Zonas e imágenes: se dibuja cada imagen en su casilla y el recuadro de cada zona toma la forma de su imagen.
   useEffect(() => {
     const st = s.current
     if (!st.U) return
-    const img = design || placeholder()
-    if (st.dtex.image !== img) {
-      // Una imagen de otro tamaño necesita una textura nueva (la anterior se libera).
-      const tex = new THREE.CanvasTexture(img)
-      tex.colorSpace = THREE.SRGBColorSpace
-      tex.anisotropy = 8
-      st.dtex.dispose()
-      st.dtex = tex
-      st.U.uDesign.value = tex
-    }
-    const ratio = img.height / img.width
+    const { atlas, cell } = st
+    const x = atlas.getContext('2d')
+    x.clearRect(0, 0, atlas.width, atlas.height)
+    x.imageSmoothingQuality = 'high'
+    const inner = cell - 2 * PAD
+    const ratios = ZONE_IDS.map((id, i) => {
+      const x0 = (i % COLS) * cell + PAD
+      const y0 = Math.floor(i / COLS) * cell + PAD
+      const img = designs?.[id]
+      if (!img) { drawPlaceholder(x, x0, y0, inner); return 1 }
+      x.drawImage(img, x0, y0, inner, inner)
+      return img.height / img.width
+    })
+    st.dtex.needsUpdate = true
     st.applyZones = () => {
       if (!st.R) return
       ZONE_IDS.forEach((id, i) => {
         const [cx, cy, box] = st.R[id]
+        const ratio = ratios[i]
         const w = ratio > 1 ? box / ratio : box
         const h = ratio > 1 ? box : box * ratio
         st.U.uRect.value[i].set(cx, cy, w, h)
@@ -276,7 +300,7 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
       })
     }
     st.applyZones()
-  }, [design, zones, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [designs, zones, ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     s.current.U?.uTint.value.set(TINTS_3D[color] || '#f2f2f2')

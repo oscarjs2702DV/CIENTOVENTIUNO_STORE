@@ -73,7 +73,7 @@ export const PAGES = {
         body: [
           'Si tu pedido tiene al menos una prenda con precio superior a $70.000, el envío no tiene costo, a cualquier ciudad del país.',
           'En los demás pedidos, el envío dentro de Bogotá cuesta $10.000 y se paga junto con tu compra. Fuera de Bogotá lo despachamos por Coordinadora, Servientrega o Interrapidísimo y el valor del envío lo pagas directamente a la transportadora al recibir, según su tarifa para tu ciudad.',
-          'Las prendas personalizadas (Diseña la tuya) ya traen el envío incluido en su precio, así que el pedido sale con envío gratis a cualquier ciudad.',
+          'Las prendas personalizadas (Diseña la tuya) tienen envío gratis a cualquier ciudad cuando la prenda con sus estampados pasa de $70.000; si no, el envío cuesta $12.000 y ya va incluido en su precio.',
         ],
       },
       {

@@ -8,7 +8,7 @@ import { useAuth } from '../store/authStore'
 import { useUI } from '../store/uiStore'
 import { useToast } from '../store/toastStore'
 import { formatCOP } from '../data/products'
-import { zoneLabels } from '../data/disena'
+import { ZONES, zoneLabels } from '../data/disena'
 import { STAGES, CARRIERS, carrierLabel, productionDays, transitDays, whatsappNumber } from '../data/envios'
 import ConfirmDialog from './ConfirmDialog'
 
@@ -190,6 +190,14 @@ export default function AdminDashboard() {
     </div>
   )
 }
+
+// Archivos de un diseño: imagen principal (si alguna zona la usa), imagen propia de cada zona y mock-ups.
+const designFiles = ({ zones = [], own = [] }) => [
+  ...(zones.some((z) => !own.includes(z)) ? [['original.png', 'Original']] : []),
+  ...own.map((z) => [`original-${z}.png`, ZONES.find((x) => x.id === z)?.label || z]),
+  ['frente.webp', 'Frente'],
+  ['espalda.webp', 'Espalda'],
+]
 
 const ORDER_STATUS = {
   APPROVED: ['Pagado', 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'],
@@ -377,7 +385,7 @@ function OrdersSection() {
                       <div key={n} className="md:col-span-2">
                         <p className="text-chalk/50">Diseño · {i.name} · {i.color} · {zoneLabels(i.custom.zones).join(' + ')}</p>
                         <div className="mt-2 flex flex-wrap gap-3">
-                          {[['original.png', 'Original'], ['frente.webp', 'Frente'], ['espalda.webp', 'Espalda']].map(([f, label]) => (
+                          {designFiles(i.custom).map(([f, label]) => (
                             <a key={f} href={`/img/diseno-${i.custom.designId}-${f}`} target="_blank" rel="noopener noreferrer" className="group text-center">
                               <img src={`/img/diseno-${i.custom.designId}-${f}`} alt={label} loading="lazy" className="h-32 w-28 bg-white/5 object-contain ring-1 ring-white/10 group-hover:ring-grape" />
                               <span className="mt-1 block text-xs text-grape">{label}</span>

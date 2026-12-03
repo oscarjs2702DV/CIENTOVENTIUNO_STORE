@@ -6,8 +6,8 @@
 
 import { sendSaleNotice, sendPaidEmail, sendShippedEmail, sendDeliveredEmail } from './welcome.js'
 import { CARRIERS } from '../src/data/envios.js'
-import { designOwnedBy } from './disenos.js'
-import { GARMENTS, ZONE_IDS, colorKey, designPrice, garmentByProduct } from '../src/data/disena.js'
+import { designInfo } from './disenos.js'
+import { GARMENTS, ZONE_IDS, colorByKey, colorKey, designPrice, garmentByProduct } from '../src/data/disena.js'
 
 export const FREE_SHIPPING_FROM = 70000
 // Bogotá tiene tarifa fija; fuera de Bogotá el envío lo cobra la transportadora al recibir.
@@ -94,13 +94,13 @@ async function buildItems(env, raw, customer) {
     if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) throw new OrderError('Cantidad no válida')
     const sizes = JSON.parse(p.sizes)
     if (sizes.length && !sizes.includes(i.size)) throw new OrderError(`Talla no válida para ${p.name}`)
-    const colors = JSON.parse(p.variants).map((v) => v.colorName)
-    if (!colors.includes(i.color)) throw new OrderError(`Color no válido para ${p.name}`)
     if (i.custom) {
       // Prenda personalizada: se hace por pedido, no usa el inventario.
       items.push(await customItem(env, p, i, qty, customer))
       continue
     }
+    const colors = JSON.parse(p.variants).map((v) => v.colorName)
+    if (!colors.includes(i.color)) throw new OrderError(`Color no válido para ${p.name}`)
     perProduct[p.id] = (perProduct[p.id] || 0) + qty
     if (perProduct[p.id] > p.stock) throw new OrderError(`No hay suficientes unidades de ${p.name}`, 409)
     items.push({ id: p.id, name: p.name, price: p.price, size: i.size || '', color: i.color, qty })
@@ -108,20 +108,27 @@ async function buildItems(env, raw, customer) {
   return items
 }
 
-// Revisa una línea de "Diseña la tuya" y calcula su precio (prenda + envío incluido + ubicaciones).
+// Revisa una línea de "Diseña la tuya" y calcula su precio (prenda + ubicaciones + envío si no pasa de $70.000).
 async function customItem(env, p, i, qty, customer) {
   const garment = garmentByProduct(p.id)
   const { designId, zones } = i.custom || {}
-  if (!garment || !GARMENTS[garment].colors.includes(colorKey(i.color))) throw new OrderError(`${p.name} no se puede personalizar en ese color`)
+  // Las prendas personalizadas se pueden pedir en todos los colores de COLORS, aunque la tienda no tenga fotos de ese color.
+  const color = colorByKey(colorKey(i.color))
+  if (!garment || !color || !GARMENTS[garment].colors.includes(color.key)) throw new OrderError(`${p.name} no se puede personalizar en ese color`)
   if (!Array.isArray(zones) || !zones.length || zones.length > ZONE_IDS.length ||
       new Set(zones).size !== zones.length || !zones.every((z) => ZONE_IDS.includes(z))) {
     throw new OrderError('Ubicaciones del diseño no válidas')
   }
-  if (!(await designOwnedBy(env, designId, customer.id))) throw new OrderError('Tu diseño ya no está guardado. Vuelve a crearlo en "Diseña la tuya".')
+  const info = await designInfo(env, designId)
+  if (info?.customer !== customer.id) throw new OrderError('Tu diseño ya no está guardado. Vuelve a crearlo en "Diseña la tuya".')
   const ordered = ZONE_IDS.filter((z) => zones.includes(z))
+  // Zonas con su propia imagen (las demás usan la imagen principal); deben estar guardadas en el diseño.
+  const saved = Array.isArray(info.own) ? info.own : []
+  const own = ordered.filter((z) => saved.includes(z))
+  if (own.length < ordered.length && info.main === false) throw new OrderError('A una ubicación le falta su imagen. Vuelve a crear tu diseño.')
   return {
     id: p.id, name: `${p.name} personalizada`, price: designPrice(p.price, ordered),
-    size: i.size || '', color: i.color, qty, custom: { designId, zones: ordered },
+    size: i.size || '', color: color.name, qty, custom: { designId, zones: ordered, ...(own.length ? { own } : {}) },
   }
 }
 

@@ -103,8 +103,10 @@ const cop = (n) => '$' + Number(n).toLocaleString('es-CO')
 
 const SITE = 'https://cientoventiuno.com.de'
 const ZONE_NAMES = { centro: 'Frente centro', corazon: 'Corazón', manga: 'Manga', abajo: 'Abajo a la izquierda', espalda: 'Espalda grande' }
-const designLinks = (id) => [
-  ['Imagen original', `${SITE}/img/diseno-${id}-original.png`],
+// Imagen principal (si alguna zona la usa), la imagen propia de cada zona y los dos mock-ups.
+const designLinks = ({ designId: id, zones = [], own = [] }) => [
+  ...(zones.some((z) => !own.includes(z)) ? [['Imagen original', `${SITE}/img/diseno-${id}-original.png`]] : []),
+  ...own.map((z) => [`Imagen ${ZONE_NAMES[z] || z}`, `${SITE}/img/diseno-${id}-original-${z}.png`]),
   ['Mock-up frente', `${SITE}/img/diseno-${id}-frente.webp`],
   ['Mock-up espalda', `${SITE}/img/diseno-${id}-espalda.webp`],
 ]
@@ -132,7 +134,7 @@ export async function sendSaleNotice(env, order, paymentMethod) {
     (i.custom ? ` · Ubicaciones: ${i.custom.zones.map((z) => ZONE_NAMES[z] || z).join(' + ')}` : ''))
   const designs = items.filter((i) => i.custom)
   const designHtml = designs.map((i) => `<p style="margin:0 0 4px;color:#ffffff;">${esc(i.name)} · ${esc(i.color)}</p>
-<p style="margin:0 0 12px;">${designLinks(i.custom.designId).map(([k, u]) => `<a href="${u}" style="color:#b57bff;">${k}</a>`).join(' · ')}</p>`).join('')
+<p style="margin:0 0 12px;">${designLinks(i.custom).map(([k, u]) => `<a href="${u}" style="color:#b57bff;">${k}</a>`).join(' · ')}</p>`).join('')
   const td = 'padding:6px 10px;border-bottom:1px solid #2a2a2a;font-size:14px;'
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:24px 12px;background:#0a0a0a;font-family:Arial,Helvetica,sans-serif;color:#e6e6e6;">

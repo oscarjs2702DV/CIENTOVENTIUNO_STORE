@@ -118,15 +118,15 @@ function stamp(ctx, base, design, z) {
 }
 
 // Devuelve un canvas de 928x1152 con la prenda y el diseño en las zonas elegidas de ese lado.
-export async function renderSide(garment, color, side, design, zones) {
+// designs: { [zona]: canvas } con la imagen que va en cada zona (las zonas sin imagen quedan lisas).
+export async function renderSide(garment, color, side, designs, zones) {
   const base = await loadBase(garment, color, side)
   const c = canvas(PHOTO_W, PHOTO_H)
   const ctx = c.getContext('2d', { willReadFrequently: true })
   ctx.drawImage(base, 0, 0, PHOTO_W, PHOTO_H)
-  if (design) {
-    for (const zone of ZONES) {
-      if (zone.side === side && zones.includes(zone.id)) stamp(ctx, ctx, design, GARMENTS[garment].zones[zone.id])
-    }
+  for (const zone of ZONES) {
+    const design = designs?.[zone.id]
+    if (design && zone.side === side && zones.includes(zone.id)) stamp(ctx, ctx, design, GARMENTS[garment].zones[zone.id])
   }
   return c
 }

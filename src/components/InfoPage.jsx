@@ -10,7 +10,7 @@ function Block({ b }) {
     <ul className="space-y-2">
       {b.list.map((li) => (
         <li key={li} className="flex gap-3">
-          <span className="mt-2.5 h-1.5 w-1.5 flex-shrink-0 bg-grape" />
+          <span className="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-grape" />
           <span>{li}</span>
         </li>
       ))}
@@ -80,7 +80,7 @@ export default function InfoPage() {
           <p className="mt-6 font-body text-lg leading-relaxed text-chalk/85">{page.intro}</p>
 
           {page.highlight && (
-            <div className="mt-8 border-l-4 border-grape bg-plum/30 px-6 py-5">
+            <div className="mt-8 rounded-2xl border-l-4 border-grape bg-plum/30 px-6 py-5">
               <p className="font-display text-xl uppercase tracking-widest2 text-white">{page.highlight}</p>
             </div>
           )}
@@ -98,7 +98,7 @@ export default function InfoPage() {
                 {s.product && (
                   <button
                     onClick={() => openProduct(s.product.id)}
-                    className="mt-6 inline-flex items-center gap-2 bg-grape px-5 py-3 font-display text-lg uppercase tracking-widest2 text-white transition-colors hover:bg-grape/80"
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-grape px-5 py-3 font-display text-lg uppercase tracking-widest2 text-white transition-colors hover:bg-grape/80"
                   >
                     {s.product.label} <ArrowRight size={18} />
                   </button>
@@ -107,7 +107,7 @@ export default function InfoPage() {
             ))}
           </div>
 
-          <div className="mt-16 border border-white/10 bg-plum/20 px-6 py-6">
+          <div className="mt-16 rounded-2xl border border-white/10 bg-plum/20 px-6 py-6">
             <p className="font-display text-xl uppercase tracking-widest2 text-white">¿Te quedó alguna duda?</p>
             <p className="mt-2 font-body text-sm text-chalk/70">
               Escríbenos a{' '}

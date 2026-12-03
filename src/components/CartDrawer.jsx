@@ -31,7 +31,7 @@ export default function CartDrawer() {
         className="absolute inset-0 bg-black/70 animate-fadeIn"
         onClick={close}
       />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-ink shadow-2xl animate-slideIn">
+      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-hidden bg-ink shadow-2xl animate-slideIn sm:rounded-l-3xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
           <div className="flex items-center gap-3">
@@ -66,12 +66,12 @@ export default function CartDrawer() {
               {items.map((item) => (
                 <li
                   key={item.lineId}
-                  className="flex gap-4 border-b border-white/10 pb-4"
+                  className="flex gap-4 rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/10 transition-colors hover:ring-white/20"
                 >
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="h-24 w-20 flex-shrink-0 object-cover ring-1 ring-white/10"
+                    className="h-24 w-20 flex-shrink-0 rounded-xl object-cover ring-1 ring-white/10"
                   />
                   <div className="flex flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
@@ -101,7 +101,7 @@ export default function CartDrawer() {
                     </span>
 
                     <div className="mt-auto flex items-center justify-between pt-3">
-                      <div className="flex items-center gap-3 ring-1 ring-white/15">
+                      <div className="flex items-center gap-2 rounded-full px-1 ring-1 ring-white/15">
                         <button
                           onClick={() => dec(item.lineId)}
                           aria-label="Disminuir"

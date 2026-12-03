@@ -89,6 +89,16 @@ export const MODELS_3D = {
       espalda: [0, 0.40, 0.34],
     },
   },
+  hoodie: {
+    url: '/disena/3d/hoodie.glb',
+    zones: {
+      centro: [0, 0.42, 0.24],
+      corazon: [0.12, 0.30, 0.08],
+      manga: [0, 0.41, 0.065],
+      abajo: [-0.14, -0.21, 0.08],
+      espalda: [0, 0.43, 0.34],
+    },
+  },
 }
 // Color con que se tiñe la tela en 3D, por clave de color.
 export const TINTS_3D = {

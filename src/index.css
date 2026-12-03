@@ -54,10 +54,10 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-grape px-8 py-3 font-display text-lg uppercase tracking-widest2 text-white transition-all duration-300 hover:scale-110 hover:bg-grapeDark hover:shadow-[0_8px_30px_rgba(138,43,226,0.45)] active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-grape px-8 py-3 font-display text-lg uppercase tracking-widest2 text-white transition-all duration-300 hover:scale-105 hover:bg-grapeDark hover:shadow-[0_8px_30px_rgba(138,43,226,0.45)] active:scale-95;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 border border-white/20 px-6 py-3 font-display text-lg uppercase tracking-widest2 text-white transition-all duration-300 hover:border-grape hover:text-grape;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 font-display text-lg uppercase tracking-widest2 text-white transition-all duration-300 hover:border-grape hover:bg-grape/10 hover:text-white active:scale-95;
   }
   .section-title {
     @apply font-display text-5xl uppercase tracking-widest2 text-white sm:text-6xl md:text-7xl;

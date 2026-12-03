@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { ImageOff, Eye, ArrowRight } from 'lucide-react'
+import { ImageOff, Eye, ArrowRight, Truck, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
 import { listProducts } from '../lib/api'
 import { formatCOP } from '../data/products'
 import { normalizeVariants } from '../lib/variants'
@@ -46,7 +46,7 @@ function ProductCard({ product }) {
   return (
     <article
       onClick={() => openProduct(product.id, wanted, product.slug)}
-      className="group relative flex flex-1 cursor-pointer flex-col overflow-hidden bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60 hover:shadow-[0_18px_40px_-18px_rgba(138,43,226,0.55)]"
+      className="group relative flex flex-1 cursor-pointer flex-col overflow-hidden rounded-2xl bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60 hover:shadow-[0_18px_40px_-18px_rgba(138,43,226,0.55)]"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-ink">
         {broken ? (
@@ -84,12 +84,12 @@ function ProductCard({ product }) {
           </div>
         )}
         {agotado && (
-          <div className="absolute left-0 top-0 z-10 bg-red-500/90 px-3 py-1.5 font-display text-xs uppercase tracking-widest2 text-white">
+          <div className="absolute left-3 top-3 z-10 rounded-full bg-red-500/90 px-3 py-1.5 font-display text-xs uppercase tracking-widest2 text-white">
             Agotado
           </div>
         )}
         {pocas && (
-          <div className="absolute left-0 top-0 z-10 flex items-center gap-2 bg-grape px-3 py-1.5 font-display text-xs uppercase tracking-widest2 text-white">
+          <div className="absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full bg-grape px-3 py-1.5 font-display shadow-[0_4px_16px_rgba(138,43,226,0.5)] text-xs uppercase tracking-widest2 text-white">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
@@ -145,10 +145,10 @@ function ProductCard({ product }) {
           <span className="font-display text-2xl tracking-wide text-white">
             {formatCOP(product.price)}
           </span>
-          <span className={`flex items-center gap-2 px-4 py-2 font-display text-base uppercase tracking-widest2 text-white transition-all duration-300 ${
+          <span className={`flex items-center gap-2 rounded-full px-4 py-2 font-display text-base uppercase tracking-widest2 text-white transition-all duration-300 ${
             agotado
               ? 'bg-white/10 text-white/40'
-              : 'bg-grape group-hover:scale-110 group-hover:bg-grapeDark group-hover:shadow-[0_6px_24px_rgba(138,43,226,0.45)]'
+              : 'bg-grape group-hover:scale-105 group-hover:bg-grapeDark group-hover:shadow-[0_6px_24px_rgba(138,43,226,0.45)]'
           }`}>
             {agotado ? 'Agotado' : 'Ver'}
             {!agotado && <ArrowRight size={18} />}
@@ -159,7 +159,34 @@ function ProductCard({ product }) {
   )
 }
 
+// Ventajas que se ven de un vistazo bajo el título de la tienda.
+const PERKS = [
+  [Truck, 'Envío gratis en prendas de +$70.000'],
+  [MapPin, 'Hecho en Bogotá'],
+  [ShieldCheck, 'Pago seguro con Wompi'],
+  [Sparkles, 'Diseña la tuya en 3D', 'disena'],
+]
+
+// Tarjetas grises mientras cargan los productos.
+function SkeletonCard() {
+  return (
+    <div className="flex flex-1 animate-pulse flex-col overflow-hidden rounded-2xl bg-plum/20 ring-1 ring-white/10">
+      <div className="aspect-[4/5] bg-white/5" />
+      <div className="flex flex-col gap-3 p-5">
+        <div className="h-6 w-2/3 rounded-full bg-white/10" />
+        <div className="h-3 w-full rounded-full bg-white/5" />
+        <div className="h-3 w-4/5 rounded-full bg-white/5" />
+        <div className="mt-3 flex items-center justify-between">
+          <div className="h-6 w-24 rounded-full bg-white/10" />
+          <div className="h-9 w-20 rounded-full bg-white/10" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Collections() {
+  const goDesign = useUI((s) => s.goDesign)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -181,11 +208,26 @@ export default function Collections() {
             Piezas diseñadas en Bogotá. Ediciones limitadas, cortes oversize y
             tejidos premium.
           </p>
+          <ul className="mt-8 flex flex-wrap justify-center gap-2.5">
+            {PERKS.map(([Icon, label, action]) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  onClick={action === 'disena' ? goDesign : undefined}
+                  className={`flex items-center gap-2 rounded-full bg-white/[0.04] px-4 py-2 font-body text-sm text-chalk/85 ring-1 ring-white/10 transition-all duration-300 ${
+                    action ? 'cursor-pointer hover:-translate-y-0.5 hover:bg-grape/20 hover:text-white hover:ring-grape/60' : 'cursor-default'
+                  }`}
+                >
+                  <Icon size={16} className="text-grape" /> {label}
+                </button>
+              </li>
+            ))}
+          </ul>
         </Reveal>
 
         {loading ? (
-          <div className="py-20 text-center font-display text-2xl uppercase tracking-widest2 text-chalk/50">
-            Cargando productos...
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Cargando productos">
+            {[0, 1, 2].map((i) => <div key={i} className="flex"><SkeletonCard /></div>)}
           </div>
         ) : error || products.length === 0 ? (
           <div className="py-20 text-center font-body text-chalk/60">

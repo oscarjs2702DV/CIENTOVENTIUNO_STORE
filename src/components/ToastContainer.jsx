@@ -26,7 +26,7 @@ export default function ToastContainer() {
         return (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center gap-3 border bg-ink/95 px-5 py-4 shadow-2xl backdrop-blur-md animate-slideIn ${STYLES[t.type] || STYLES.info}`}
+            className={`pointer-events-auto flex items-center gap-3 rounded-2xl border bg-ink/95 px-5 py-4 shadow-2xl backdrop-blur-md animate-slideIn ${STYLES[t.type] || STYLES.info}`}
           >
             <Icon size={20} className="flex-shrink-0" />
             <p className="font-body text-sm text-chalk">{t.message}</p>

@@ -5,7 +5,7 @@ import { useToast } from '../store/toastStore'
 import { Avatar } from './AccountMenu'
 
 const field =
-  'w-full border border-white/15 bg-plum/20 px-3 py-2.5 font-body text-white placeholder:text-chalk/30 focus:border-grape focus:outline-none [color-scheme:dark]'
+  'w-full rounded-xl border border-white/15 bg-plum/20 px-3.5 py-2.5 font-body text-white placeholder:text-chalk/30 focus:border-grape focus:outline-none [color-scheme:dark]'
 
 // Recorta al centro y reduce la foto a 256×256 antes de subirla.
 function squareAvatar(file) {
@@ -85,7 +85,7 @@ export default function ProfileDialog() {
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 animate-fadeIn" onClick={closeProfile} />
       <div role="dialog" aria-modal="true" aria-labelledby="perfil-titulo"
-        className="relative w-full max-w-md border border-white/10 bg-ink p-6 shadow-2xl animate-fadeIn">
+        className="relative w-full max-w-md rounded-3xl border border-white/10 bg-ink p-6 shadow-2xl animate-fadeIn">
         <div className="mb-6 flex items-center justify-between">
           <h2 id="perfil-titulo" className="font-display text-2xl uppercase tracking-widest2 text-white">Mi perfil</h2>
           <button onClick={closeProfile} aria-label="Cerrar" className="text-chalk/60 hover:text-white"><X size={22} /></button>
@@ -116,7 +116,7 @@ export default function ProfileDialog() {
           </div>
           <div>
             <label className="mb-1.5 block font-body text-sm text-chalk/70">Correo</label>
-            <p className="border border-white/5 px-3 py-2.5 font-body text-chalk/50">{user.email}</p>
+            <p className="rounded-xl border border-white/5 px-3.5 py-2.5 font-body text-chalk/50">{user.email}</p>
           </div>
           <div>
             <label htmlFor="perfil-nacimiento" className="mb-1.5 block font-body text-sm text-chalk/70">
@@ -142,7 +142,7 @@ export default function ProfileDialog() {
             </button>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); run('eliminar', () => removeAccount(word)) }}
-              className="flex flex-col gap-3 border border-red-400/30 bg-red-950/20 p-4">
+              className="flex flex-col gap-3 rounded-2xl border border-red-400/30 bg-red-950/20 p-4">
               <p className="font-body text-sm font-bold text-red-200">¿Estás seguro de eliminar tu cuenta?</p>
               <p className="font-body text-xs text-chalk/60">
                 Se borran tu perfil, tu foto y tus datos. No se puede deshacer.
@@ -152,11 +152,11 @@ export default function ProfileDialog() {
                 aria-label="Escribe ELIMINAR para confirmar" placeholder="ELIMINAR" className={field} />
               <div className="flex gap-3">
                 <button type="button" onClick={() => { setConfirmOpen(false); setWord('') }}
-                  className="flex-1 border border-white/15 px-3 py-2.5 font-body text-sm text-chalk/80 hover:text-white">
+                  className="flex-1 rounded-full border border-white/15 px-3 py-2.5 font-body text-sm text-chalk/80 hover:text-white">
                   Cancelar
                 </button>
                 <button type="submit" disabled={word.trim().toLowerCase() !== 'eliminar' || busy === 'eliminar'}
-                  className="flex-1 bg-red-600 px-3 py-2.5 font-body text-sm font-bold text-white hover:bg-red-500 disabled:opacity-40">
+                  className="flex-1 rounded-full bg-red-600 px-3 py-2.5 font-body text-sm font-bold text-white hover:bg-red-500 disabled:opacity-40">
                   {busy === 'eliminar' ? 'Eliminando...' : 'Eliminar cuenta'}
                 </button>
               </div>

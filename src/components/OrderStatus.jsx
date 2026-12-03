@@ -71,7 +71,7 @@ export default function OrderStatus() {
               </p>
             )}
             {order.status === 'APPROVED' && order.tracking && (
-              <div className="mt-8 border border-sky-500/30 bg-sky-500/5 p-6">
+              <div className="mt-8 rounded-2xl border border-sky-500/30 bg-sky-500/5 p-6">
                 <p className="font-body text-sm text-chalk/60">Número de guía · {carrierLabel(order)}</p>
                 <p className="mt-2 select-all font-mono text-3xl tracking-widest text-white">{order.tracking}</p>
                 {order.stage !== 'entregado' && <p className="mt-2 font-body text-sm text-chalk/60">Tiempo aproximado: {transitDays({ department: order.department })}</p>}
@@ -81,7 +81,7 @@ export default function OrderStatus() {
               </div>
             )}
 
-            <div className="mt-10 border border-white/10 bg-plum/20 p-6 text-left">
+            <div className="mt-10 rounded-2xl border border-white/10 bg-plum/20 p-6 text-left">
               <ul className="space-y-2 font-body text-sm">
                 {order.items.map((i, n) => (
                   <li key={n} className="flex justify-between gap-4 text-chalk/80">

@@ -48,7 +48,7 @@ export default function DesignPromo() {
       aria-label="Diseña tu propia camiseta"
       className={`fixed inset-x-3 bottom-3 z-40 transition-all duration-300 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[22rem] ${leaving ? 'translate-y-6 opacity-0' : 'animate-promoIn'}`}
     >
-      <div className="relative overflow-hidden border border-grape/50 bg-gradient-to-br from-plum via-ink to-ink p-5 shadow-[0_10px_40px_rgba(138,43,226,0.45)]">
+      <div className="relative overflow-hidden rounded-3xl border border-grape/50 bg-gradient-to-br from-plum via-ink to-ink p-5 shadow-[0_10px_40px_rgba(138,43,226,0.45)]">
         <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-grape/30 blur-2xl" />
         <button
           type="button"

@@ -10,7 +10,7 @@ import { createOrder } from '../lib/api'
 import { zoneLabels } from '../data/disena'
 
 const field =
-  'w-full border border-white/15 bg-plum/20 px-3 py-2.5 font-body text-white placeholder:text-chalk/30 focus:border-grape focus:outline-none [color-scheme:dark]'
+  'w-full rounded-xl border border-white/15 bg-plum/20 px-3.5 py-2.5 font-body text-white placeholder:text-chalk/30 focus:border-grape focus:outline-none [color-scheme:dark]'
 
 const DEPARTMENTS = [
   'Bogotá D.C.', 'Amazonas', 'Antioquia', 'Arauca', 'Atlántico', 'Bolívar', 'Boyacá', 'Caldas', 'Caquetá',
@@ -131,7 +131,7 @@ export default function CheckoutScreen() {
                 <Input label="Nombre completo" id="co-nombre" full required maxLength={120} autoComplete="name" value={form.name} onChange={set('name')} />
                 <div>
                   <span className="mb-1.5 block font-body text-sm text-chalk/70">Correo (el de tu cuenta)</span>
-                  <p className="truncate border border-white/5 px-3 py-2.5 font-body text-chalk/60">{user.email}</p>
+                  <p className="truncate rounded-xl border border-white/5 px-3.5 py-2.5 font-body text-chalk/60">{user.email}</p>
                 </div>
                 <Input label="Celular" id="co-celular" type="tel" required pattern="[0-9 +()\-]{7,20}" autoComplete="tel" value={form.phone} onChange={set('phone')} />
                 <div>
@@ -168,12 +168,12 @@ export default function CheckoutScreen() {
           </div>
 
           <aside className="lg:sticky lg:top-32 lg:self-start">
-            <div className="border border-white/10 bg-plum/20 p-6">
+            <div className="rounded-2xl border border-white/10 bg-plum/20 p-6">
               <h2 className="font-display text-2xl uppercase tracking-widest2 text-white">Tu pedido</h2>
               <ul className="mt-5 space-y-4">
                 {items.map((i) => (
                   <li key={i.lineId} className="flex gap-3">
-                    <img src={i.image} alt={i.name} className="h-16 w-14 flex-shrink-0 object-cover ring-1 ring-white/10" />
+                    <img src={i.image} alt={i.name} className="h-16 w-14 flex-shrink-0 rounded-lg object-cover ring-1 ring-white/10" />
                     <div className="flex-1 font-body text-sm">
                       <p className="font-display text-base uppercase tracking-wide text-white">{i.name}</p>
                       <p className="text-chalk/60">{i.selectedColor} · Talla {i.selectedSize} · x{i.qty}</p>
@@ -229,7 +229,7 @@ export default function CheckoutScreen() {
                 </span>
               </label>
 
-              {error && <p role="alert" className="mt-4 border border-red-500/40 bg-red-500/10 px-3 py-2 font-body text-sm text-red-300">{error}</p>}
+              {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 font-body text-sm text-red-300">{error}</p>}
 
               <button type="submit" disabled={sending || !paymentsAvailable} className="btn-primary mt-6 w-full disabled:opacity-60 disabled:hover:scale-100">
                 <Lock size={18} /> {!paymentsAvailable ? 'Pagos en línea muy pronto' : sending ? 'Abriendo el pago...' : half ? `Pagar ${formatCOP(payNow)} con Wompi` : 'Pagar con Wompi'}

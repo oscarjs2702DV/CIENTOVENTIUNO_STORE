@@ -155,7 +155,7 @@ export default function Header() {
       {menuOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/70 animate-fadeIn" onClick={() => setMenuOpen(false)} />
-          <div className="absolute right-0 top-0 h-full w-72 bg-ink p-6 shadow-2xl animate-slideIn">
+          <div className="absolute right-0 top-0 h-full w-72 rounded-l-3xl bg-ink p-6 shadow-2xl animate-slideIn">
             <div className="mb-8 flex items-center justify-between">
               <span className="font-display text-2xl uppercase tracking-widest2 text-white">Menú</span>
               <button onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" className="text-chalk hover:text-white">

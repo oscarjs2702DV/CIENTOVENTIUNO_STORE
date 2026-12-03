@@ -32,7 +32,7 @@ export default function AuthScreen() {
         <label htmlFor="clave" className="text-left font-body text-sm text-chalk/70">Clave de acceso</label>
         <input id="clave" name="password" type="password" autoComplete="current-password" required autoFocus
           value={key} onChange={(e) => setKey(e.target.value)}
-          className="w-full border border-white/15 bg-plum/20 px-3 py-2.5 font-body text-white focus:border-grape focus:outline-none" />
+          className="w-full rounded-xl border border-white/15 bg-plum/20 px-3.5 py-2.5 font-body text-white focus:border-grape focus:outline-none" />
         {error && <p role="alert" className="font-body text-sm text-red-300">{error}</p>}
         <button type="submit" disabled={sending} className="btn-primary flex items-center justify-center gap-2 disabled:opacity-50">
           {sending ? 'Ingresando...' : 'Ingresar'} <ArrowRight size={18} />

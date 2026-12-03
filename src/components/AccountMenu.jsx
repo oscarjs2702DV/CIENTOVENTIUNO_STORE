@@ -40,7 +40,7 @@ export default function AccountMenu({ anchorRef }) {
 
   return (
     <div ref={panel} role="dialog" aria-label="Mi cuenta"
-      className="fixed right-4 top-20 z-[60] w-[min(18rem,calc(100vw-2rem))] border border-white/10 bg-ink/95 p-5 shadow-2xl animate-fadeIn sm:absolute sm:right-0 sm:top-full sm:mt-3">
+      className="fixed right-4 top-20 z-[60] w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-ink/95 p-5 shadow-2xl animate-fadeIn sm:absolute sm:right-0 sm:top-full sm:mt-3">
       <div className="flex items-start gap-3">
         <Avatar user={user} size={52} />
         <div className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ export default function AccountMenu({ anchorRef }) {
       </div>
 
       <button onClick={signOut}
-        className="mt-4 flex w-full items-center justify-center gap-2 border border-white/15 py-2 font-display text-base uppercase tracking-widest2 text-chalk transition-colors hover:border-grape hover:text-white">
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-white/15 py-2 font-display text-base uppercase tracking-widest2 text-chalk transition-colors hover:border-grape hover:text-white">
         <LogOut size={16} /> Cerrar sesión
       </button>
     </div>

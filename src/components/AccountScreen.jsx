@@ -4,7 +4,7 @@ import { useCustomer } from '../store/customerStore'
 import { useUI } from '../store/uiStore'
 
 const field =
-  'w-full border border-white/15 bg-plum/20 px-3 py-2.5 font-body text-white placeholder:text-chalk/30 focus:border-grape focus:outline-none'
+  'w-full rounded-xl border border-white/15 bg-plum/20 px-3.5 py-2.5 font-body text-white placeholder:text-chalk/30 focus:border-grape focus:outline-none'
 
 function GoogleLogo() {
   return (
@@ -101,11 +101,11 @@ function SignedOut() {
         {isRegister ? 'Crear cuenta' : 'Ingresar'}
       </h1>
 
-      <div role="tablist" className="mt-8 grid grid-cols-2 border border-white/15">
+      <div role="tablist" className="mt-8 grid grid-cols-2 gap-1 rounded-full border border-white/15 p-1">
         {[['ingresar', 'Ingresar'], ['registro', 'Crear cuenta']].map(([m, label]) => (
           <button key={m} role="tab" aria-selected={mode === m} onClick={() => switchMode(m)}
-            className={`py-2.5 font-display text-base uppercase tracking-widest2 transition-colors ${
-              mode === m ? 'bg-grape text-white' : 'text-chalk/60 hover:text-white'
+            className={`rounded-full py-2 font-display text-base uppercase tracking-widest2 transition-all duration-300 ${
+              mode === m ? 'bg-grape text-white shadow-[0_4px_16px_rgba(138,43,226,0.45)]' : 'text-chalk/60 hover:text-white'
             }`}>
             {label}
           </button>
@@ -114,11 +114,11 @@ function SignedOut() {
 
       {googleAvailable ? (
         <a href="/api/cuenta/google"
-          className="mt-6 flex w-full items-center justify-center gap-3 bg-white px-4 py-3 font-body font-medium text-ink transition-opacity hover:opacity-90">
+          className="mt-6 flex w-full items-center justify-center gap-3 rounded-full bg-white px-4 py-3 font-body font-medium text-ink transition-opacity hover:opacity-90">
           <GoogleLogo /> Continuar con Google
         </a>
       ) : (
-        <p className="mt-6 flex items-center justify-center gap-3 border border-white/10 px-4 py-3 font-body text-sm text-chalk/40">
+        <p className="mt-6 flex items-center justify-center gap-3 rounded-full border border-white/10 px-4 py-3 font-body text-sm text-chalk/40">
           <GoogleLogo /> Acceso con Google: muy pronto
         </p>
       )}

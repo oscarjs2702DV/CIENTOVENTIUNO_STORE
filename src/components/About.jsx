@@ -11,7 +11,7 @@ export default function About() {
     >
       <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2 md:gap-16">
         <Reveal className="relative order-2 md:order-1">
-          <div className="overflow-hidden ring-1 ring-white/15">
+          <div className="overflow-hidden rounded-3xl ring-1 ring-white/15">
             <img
               src={aboutImg}
               alt="Buzo negro CIENTOVENTIUNO, cuello redondo en algodón"
@@ -19,7 +19,7 @@ export default function About() {
               className="aspect-[4/5] w-full object-cover transition-transform duration-700 hover:scale-105"
             />
           </div>
-          <div className="absolute -bottom-5 -right-3 hidden bg-grape px-6 py-4 sm:block">
+          <div className="absolute -bottom-5 -right-3 hidden rounded-2xl bg-grape px-6 py-4 shadow-[0_10px_30px_rgba(138,43,226,0.45)] sm:block">
             <span className="font-display text-2xl uppercase tracking-widest2 text-white">
               Bogotá · 121
             </span>

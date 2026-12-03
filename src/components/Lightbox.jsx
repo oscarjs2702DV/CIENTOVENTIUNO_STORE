@@ -128,7 +128,7 @@ export default function Lightbox({ images, index, alt, onIndex, onClose }) {
               type="button"
               onClick={(e) => { e.stopPropagation(); go(-1) }}
               aria-label="Foto anterior"
-              className="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center bg-white/5 text-white ring-1 ring-white/10 transition-all hover:bg-grape hover:ring-grape sm:left-6 sm:flex"
+              className="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/5 text-white ring-1 ring-white/10 transition-all hover:bg-grape hover:ring-grape sm:left-6 sm:flex"
             >
               <ChevronLeft size={26} />
             </button>
@@ -136,7 +136,7 @@ export default function Lightbox({ images, index, alt, onIndex, onClose }) {
               type="button"
               onClick={(e) => { e.stopPropagation(); go(1) }}
               aria-label="Foto siguiente"
-              className="absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center bg-white/5 text-white ring-1 ring-white/10 transition-all hover:bg-grape hover:ring-grape sm:right-6 sm:flex"
+              className="absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/5 text-white ring-1 ring-white/10 transition-all hover:bg-grape hover:ring-grape sm:right-6 sm:flex"
             >
               <ChevronRight size={26} />
             </button>
@@ -152,7 +152,7 @@ export default function Lightbox({ images, index, alt, onIndex, onClose }) {
               type="button"
               onClick={() => { setZoomed(false); onIndex(i) }}
               aria-label={`Ver foto ${i + 1}`}
-              className={`h-16 w-14 overflow-hidden ring-2 transition-all ${
+              className={`h-16 w-14 overflow-hidden rounded-lg ring-2 transition-all ${
                 i === index ? 'ring-grape' : 'opacity-50 ring-white/10 hover:opacity-100'
               }`}
             >

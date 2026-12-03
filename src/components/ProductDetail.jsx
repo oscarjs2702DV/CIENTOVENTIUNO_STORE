@@ -214,7 +214,7 @@ export default function ProductDetail() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Left: gallery */}
           <div className="flex flex-col gap-4 lg:flex-row-reverse lg:gap-6">
-            <div className="relative aspect-[4/5] flex-1 overflow-hidden bg-neutral-900 ring-1 ring-white/10">
+            <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/10">
               {imgError || !resolvedActiveImage ? (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-plum/40">
                   <ImageOff size={48} className="text-white/30" />
@@ -239,7 +239,7 @@ export default function ProductDetail() {
                     className="h-full w-full animate-fadeIn object-cover transition-transform duration-300 ease-out"
                     style={lens ? { transform: 'scale(1.7)', transformOrigin: lens } : undefined}
                   />
-                  <span className="pointer-events-none absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center bg-ink/60 text-white ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover/zoom:bg-grape">
+                  <span className="pointer-events-none absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink/60 text-white ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover/zoom:bg-grape">
                     <Maximize2 size={18} />
                   </span>
                   {gallery.length > 1 && (
@@ -252,7 +252,7 @@ export default function ProductDetail() {
                 </button>
               )}
               {agotado && (
-                <div className="absolute left-4 top-4 z-10 bg-red-500/90 px-4 py-2 font-display text-base uppercase tracking-widest2 text-white">
+                <div className="absolute left-4 top-4 z-10 rounded-full bg-red-500/90 px-4 py-2 font-display text-base uppercase tracking-widest2 text-white">
                   Agotado
                 </div>
               )}
@@ -260,7 +260,7 @@ export default function ProductDetail() {
             <div className="flex gap-3 lg:flex-col lg:gap-4">
               {gallery.map((img, i) => (
                 <button key={i} onClick={() => { setActiveImage(img); setImgError(false) }}
-                  className={`relative h-20 w-20 flex-shrink-0 overflow-hidden ring-2 transition-all lg:h-24 lg:w-24 ${
+                  className={`relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl ring-2 transition-all hover:-translate-y-0.5 lg:h-24 lg:w-24 ${
                     resolvedActiveImage === img ? 'ring-grape' : 'ring-white/10 hover:ring-white/40'
                   }`}>
                   <img src={img} alt={`${product.name} vista ${i + 1}`} className="h-full w-full object-cover" />
@@ -282,7 +282,7 @@ export default function ProductDetail() {
             </div>
 
             {pocas && (
-              <div className="flex items-center gap-3 border border-grape/40 bg-grape/10 px-4 py-3">
+              <div className="flex items-center gap-3 rounded-xl border border-grape/40 bg-grape/10 px-4 py-3">
                 <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-grape opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-grape" />
@@ -294,7 +294,7 @@ export default function ProductDetail() {
             )}
 
             {agotado && (
-              <div className="border border-red-500/40 bg-red-500/10 px-4 py-3">
+              <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3">
                 <p className="font-display text-base uppercase tracking-widest2 text-red-400">
                   Producto agotado · No disponible para compra
                 </p>
@@ -313,7 +313,7 @@ export default function ProductDetail() {
                     return (
                       <button key={i} onClick={() => handleVariantChange(i)}
                         aria-label={v.colorName}
-                        className={`relative h-14 w-14 overflow-hidden ring-2 transition-all hover:scale-110 ${
+                        className={`relative h-14 w-14 overflow-hidden rounded-xl ring-2 transition-all hover:scale-110 ${
                           activeVariant === i ? 'ring-grape' : 'ring-white/10 hover:ring-white/40'
                         }`}>
                         {vThumb ? (
@@ -343,7 +343,7 @@ export default function ProductDetail() {
                 {(product.sizes || []).map((size) => (
                   <button key={size} onClick={() => setSelectedSize(size)} disabled={agotado}
                     aria-pressed={selectedSize === size}
-                    className={`relative min-w-[3.5rem] px-4 py-3 font-display text-lg uppercase tracking-widest2 transition-all duration-200 active:scale-90 ${
+                    className={`relative min-w-[3.5rem] rounded-xl px-4 py-3 font-display text-lg uppercase tracking-widest2 transition-all duration-200 active:scale-90 ${
                       agotado
                         ? 'cursor-not-allowed bg-white/5 text-white/20 ring-1 ring-white/10'
                         : selectedSize === size
@@ -366,7 +366,7 @@ export default function ProductDetail() {
             {/* Add to bag */}
             <div className="flex flex-col gap-3 sm:flex-row">
               <button onClick={handleAdd} disabled={agotado}
-                className={`flex flex-1 items-center justify-center gap-2 px-8 py-4 font-display text-xl uppercase tracking-widest2 transition-all duration-300 ${
+                className={`flex flex-1 items-center justify-center gap-2 rounded-full px-8 py-4 font-display text-xl uppercase tracking-widest2 transition-all duration-300 ${
                   agotado
                     ? 'cursor-not-allowed bg-white/10 text-white/30'
                     : !selectedSize
@@ -379,7 +379,7 @@ export default function ProductDetail() {
                 {agotado ? 'Agotado' : added ? 'Añadido a la bolsa' : 'Agregar a la bolsa'}
               </button>
               <button onClick={handleViewCart} disabled={agotado}
-                className={`flex items-center justify-center gap-2 border px-6 py-4 font-display text-xl uppercase tracking-widest2 transition-all duration-300 ${
+                className={`flex items-center justify-center gap-2 rounded-full border px-6 py-4 font-display text-xl uppercase tracking-widest2 transition-all duration-300 ${
                   agotado
                     ? 'cursor-not-allowed border-white/10 text-white/30'
                     : !selectedSize
@@ -390,13 +390,13 @@ export default function ProductDetail() {
               </button>
             </div>
             {showWarning && (
-              <div className="flex items-center gap-2 rounded border border-red-500/40 bg-red-500/10 px-4 py-3">
+              <div className="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3">
                 <span className="font-body text-sm text-red-300">Debes seleccionar una talla antes de agregar a la bolsa</span>
               </div>
             )}
 
             {/* Shipping */}
-            <div className="flex items-center gap-3 border border-white/10 bg-plum/20 px-5 py-4">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-plum/20 px-5 py-4">
               <Truck size={24} className="flex-shrink-0 text-grape" />
               <div>
                 <p className="font-display text-base uppercase tracking-widest2 text-white">Envío gratis a toda Colombia</p>
@@ -456,7 +456,7 @@ export default function ProductDetail() {
                 const thumb = pVariants[0]?.images?.[0] || p.image
                 return (
                   <article key={p.id} onClick={() => openProduct(p.id, 0, p.slug)}
-                    className="group cursor-pointer overflow-hidden bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:ring-grape/60">
+                    className="group cursor-pointer overflow-hidden rounded-2xl bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60">
                     <div className="relative aspect-[4/5] overflow-hidden bg-ink">
                       {thumb ? (
                         <img src={thumb} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
@@ -464,7 +464,7 @@ export default function ProductDetail() {
                         <div className="flex h-full w-full items-center justify-center bg-plum/40"><ImageOff size={32} className="text-white/30" /></div>
                       )}
                       {p.stock <= 0 && (
-                        <div className="absolute left-0 top-0 bg-red-500/90 px-3 py-1.5 font-display text-xs uppercase tracking-widest2 text-white">Agotado</div>
+                        <div className="absolute left-3 top-3 rounded-full bg-red-500/90 px-3 py-1.5 font-display text-xs uppercase tracking-widest2 text-white">Agotado</div>
                       )}
                     </div>
                     <div className="flex flex-col gap-1 p-5">

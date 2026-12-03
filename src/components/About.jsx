@@ -1,4 +1,5 @@
 import Reveal from './Reveal'
+import { goToSection } from '../lib/scroll'
 
 // Primera publicación de @ciento21.clothing
 const aboutImg = '/assets/quienes-somos.webp'
@@ -21,7 +22,7 @@ export default function About() {
           </div>
           <div className="absolute -bottom-5 -right-3 hidden rounded-2xl bg-grape px-6 py-4 shadow-[0_10px_30px_rgba(138,43,226,0.45)] sm:block">
             <span className="font-display text-2xl uppercase tracking-widest2 text-white">
-              Bogotá · 121
+              CIENTOVENTIUNO
             </span>
           </div>
         </Reveal>
@@ -31,23 +32,29 @@ export default function About() {
           <h2 className="section-title mt-2">Streetwear con propósito</h2>
           <div className="mt-6 space-y-4 font-body text-chalk/85">
             <p>
-              CIENTOVENTIUNO nace en el corazón de Bogotá, entre el asfalto de
-              la Avenida 26 y el ritmo de una ciudad que no duerme. No hacemos
-              ropa: hacemos testimonios que se llevan puestos.
+              CIENTOVENTIUNO es una promesa. Nace del Salmo 121, donde Dios nos
+              recuerda que nuestro socorro viene de Él y que nuestra vida existe
+              por Él y para Él.
             </p>
             <p>
-              Cada pieza es una declaración. Viste con propósito, camina con
-              gracia y deja que tu estilo hable por ti antes que las palabras.
-              Somos streetwear premium, hecho en Colombia para el mundo.
+              Somos una marca de streetwear con una misión: llevar el evangelio
+              de Jesús a las calles a través de lo que vestimos. Cada prenda es
+              un mensaje que se lleva puesto, una semilla que puede llegar hasta
+              el corazón más duro.
+            </p>
+            <p className="font-medium text-white">
+              Creemos que Dios convierte los corazones de piedra en corazones
+              vivos. Si una de nuestras prendas abre esa puerta, ya cumplió su
+              propósito.
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-4">
-            <a href="#colecciones" className="btn-primary">
+            <button type="button" onClick={goToSection('colecciones')} className="btn-primary">
               Ver Colección
-            </a>
-            <a href="#inicio" className="btn-ghost">
+            </button>
+            <button type="button" onClick={goToSection('inicio')} className="btn-ghost">
               Inicio
-            </a>
+            </button>
           </div>
         </Reveal>
       </div>

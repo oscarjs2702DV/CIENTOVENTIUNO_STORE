@@ -12,7 +12,7 @@ export default {
       },
       fontFamily: {
         display: ['"Bebas Neue"', 'sans-serif'],
-        script: ['"The Nautigal"', 'cursive'],
+        script: ['"Satisfy"', 'cursive'],
         body: ['Inter', 'sans-serif'],
       },
       letterSpacing: {

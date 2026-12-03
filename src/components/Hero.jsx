@@ -1,4 +1,5 @@
 import { ArrowDown } from 'lucide-react'
+import { goToSection } from '../lib/scroll'
 
 const heroBg = '/assets/hero.webp'
 
@@ -29,19 +30,20 @@ export default function Hero() {
           </p>
 
           <div className="mt-12 opacity-0 animate-riseUp [animation-delay:1s]">
-            <a href="#colecciones" className="btn-primary">
+            <button type="button" onClick={goToSection('colecciones')} className="btn-primary">
               Explorar Colección
-            </a>
+            </button>
           </div>
       </div>
 
-      <a
-        href="#colecciones"
-        aria-label="Bajar"
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-white/60 transition-colors hover:text-grape"
+      <button
+        type="button"
+        onClick={goToSection('colecciones')}
+        aria-label="Bajar a la colección"
+        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 p-2 text-white/60 transition-colors hover:text-grape"
       >
         <ArrowDown className="animate-bounce" size={26} />
-      </a>
+      </button>
     </section>
   )
 }

@@ -164,26 +164,33 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
       const W = size.x
       const H = size.y
       const top = H / 2
-      // Centro real de la manga a la altura del logo, para que quede centrado y no se corte.
+      // El logo de la manga se alinea con la línea del hombro: la costura de arriba,
+      // medida donde termina el hombro. Así queda bajo el hombro y no detrás del brazo.
       const sy = top - cfg.zones.manga[1] * H
       const v = new THREE.Vector3()
-      let sz = 0
-      let n = 0
       let minX = Infinity
+      let n = 0
+      const ridge = [] // [y, z] de los puntos más altos cerca del final del hombro
       root.traverse((o) => {
         if (!o.isMesh) return
         const pos = o.geometry.attributes.position
         for (let i = 0; i < pos.count; i += 3) {
           v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).sub(U.uMid.value)
-          if (Math.abs(v.y - sy) < 0.015 * H && v.x > 0.3 * W) { sz += v.z; n++; minX = Math.min(minX, v.x) }
+          if (Math.abs(v.y - sy) < 0.015 * H && v.x > 0.3 * W) { minX = Math.min(minX, v.x); n++ }
+          if (v.x > 0.28 * W && v.x < 0.36 * W) ridge.push(v.y, v.z)
         }
       })
+      let maxY = -Infinity
+      for (let i = 0; i < ridge.length; i += 2) maxY = Math.max(maxY, ridge[i])
+      let sz = 0
+      let k = 0
+      for (let i = 0; i < ridge.length; i += 2) if (ridge[i] > maxY - 0.01 * H) { sz += ridge[i + 1]; k++ }
       U.uSleeveX.value = n ? minX - 0.03 * W : 0.3 * W
       st.R = {}
       for (const id of ZONE_IDS) {
         const [cx, cy, w] = cfg.zones[id]
         st.R[id] = id === 'manga'
-          ? [n ? -sz / n : 0, sy, w * W]
+          ? [k ? -sz / k : 0, sy, w * W]
           : [cx * W, cy >= 0 ? top - cy * H : -top - cy * H, w * W]
       }
       controls.target.copy(U.uMid.value)
@@ -299,7 +306,7 @@ uniform vec3 uTint; uniform float uMeanL; uniform vec3 uMid; uniform float uSlee
     }
     st.controls.autoRotate = false
     const t = st.controls.target
-    const dir = v === 'espalda' ? new THREE.Vector3(0, 0.05, -1) : v === 'lado' ? new THREE.Vector3(1, 0.05, 0.35) : new THREE.Vector3(0, 0.05, 1)
+    const dir = v === 'espalda' ? new THREE.Vector3(0, 0.05, -1) : v === 'lado' ? new THREE.Vector3(1, 0.05, 0.05) : new THREE.Vector3(0, 0.05, 1)
     const sf = new THREE.Spherical().setFromVector3(st.camera.position.clone().sub(t))
     const sp = new THREE.Spherical().setFromVector3(dir.normalize().multiplyScalar(st.fitDist()))
     let dth = sp.theta - sf.theta

@@ -392,7 +392,9 @@ export default function DesignStudio() {
           </div>
 
           {/* Pasos */}
-          <div className="order-2 flex flex-col gap-5 lg:order-2">
+          {/* En pantallas pequeñas la vista 3D se queda fija arriba hasta el final de esta columna:
+              el espacio de abajo (del alto de la vista) evita que tape el botón de comprar. */}
+          <div className={`order-2 flex flex-col gap-5 lg:order-2 lg:pb-0 ${show3D ? 'pb-[max(44vh,300px)]' : ''}`}>
             <Step n={1} label="Escoge tu prenda" done={!!size}>
               <div className="grid grid-cols-3 gap-3">
                 {Object.entries(GARMENTS).map(([key, g]) => (

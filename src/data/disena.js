@@ -25,7 +25,7 @@ export const ZONES = [
 ]
 export const ZONE_IDS = ZONES.map((z) => z.id)
 
-// Colores para personalizar (iguales en las 3 prendas). name = como se ve en la tienda,
+// Colores para personalizar (iguales en las 4 prendas). name = como se ve en la tienda,
 // hex = muestra del círculo, tint = color con que se tiñe la tela en 3D.
 // match: palabras que reconocen el color en el nombre de la tienda (se revisan en este orden).
 export const COLORS = [
@@ -51,11 +51,23 @@ export const GARMENTS = {
     productId: 'dcf80d3f-9d9b-4e22-8f90-11de0099220f',
     colors: COLOR_KEYS,
     zones: {
-      centro: { cx: 465, cy: 600, w: 230, h: 230, rot: 0 },
-      corazon: { cx: 572, cy: 438, w: 78, h: 78, rot: 0 },
-      manga: { cx: 748, cy: 452, w: 62, h: 62, rot: 22 },
-      abajo: { cx: 300, cy: 808, w: 76, h: 76, rot: 0 },
-      espalda: { cx: 465, cy: 560, w: 340, h: 380, rot: 0 },
+      centro: { cx: 465, cy: 505, w: 230, h: 230, rot: 0 },
+      corazon: { cx: 566, cy: 328, w: 72, h: 72, rot: 0 },
+      manga: { cx: 785, cy: 432, w: 60, h: 60, rot: 25 },
+      abajo: { cx: 300, cy: 850, w: 72, h: 72, rot: 0 },
+      espalda: { cx: 465, cy: 520, w: 340, h: 380, rot: 0 },
+    },
+  },
+  basica: {
+    label: 'Camiseta básica',
+    productId: '454b4022-020c-475a-99dd-e97bee381fb5',
+    colors: COLOR_KEYS,
+    zones: {
+      centro: { cx: 465, cy: 475, w: 210, h: 210, rot: 0 },
+      corazon: { cx: 562, cy: 314, w: 66, h: 66, rot: 0 },
+      manga: { cx: 772, cy: 392, w: 56, h: 56, rot: 30 },
+      abajo: { cx: 305, cy: 860, w: 66, h: 66, rot: 0 },
+      espalda: { cx: 465, cy: 500, w: 320, h: 360, rot: 0 },
     },
   },
   buzo: {
@@ -63,10 +75,10 @@ export const GARMENTS = {
     productId: 'a23f50f9-e104-488d-a27c-fb71887bdb03',
     colors: COLOR_KEYS,
     zones: {
-      centro: { cx: 460, cy: 530, w: 230, h: 220, rot: 0 },
-      corazon: { cx: 568, cy: 372, w: 76, h: 76, rot: 0 },
-      manga: { cx: 758, cy: 420, w: 56, h: 56, rot: 6 },
-      abajo: { cx: 282, cy: 795, w: 72, h: 72, rot: 0 },
+      centro: { cx: 460, cy: 485, w: 220, h: 210, rot: 0 },
+      corazon: { cx: 566, cy: 345, w: 70, h: 70, rot: 0 },
+      manga: { cx: 748, cy: 420, w: 54, h: 54, rot: 8 },
+      abajo: { cx: 290, cy: 820, w: 66, h: 66, rot: 0 },
       espalda: { cx: 460, cy: 500, w: 340, h: 380, rot: 0 },
     },
   },
@@ -93,6 +105,16 @@ export const MODELS_3D = {
   camiseta: {
     url: '/disena/3d/camiseta.glb',
     meanL: 0.026,
+    zones: {
+      centro: [0, 0.41, 0.26],
+      corazon: [0.12, 0.245, 0.08],
+      manga: [0, 0.41, 0.065],
+      abajo: [-0.14, -0.16, 0.08],
+      espalda: [0, 0.40, 0.34],
+    },
+  },
+  basica: {
+    url: '/disena/3d/basica.glb',
     zones: {
       centro: [0, 0.41, 0.26],
       corazon: [0.12, 0.245, 0.08],

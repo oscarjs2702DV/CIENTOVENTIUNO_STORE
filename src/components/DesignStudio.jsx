@@ -87,7 +87,7 @@ const MARKS = {
   espalda: () => <rect x="13" y="11" width="14" height="15" rx="1" />,
 }
 function ZoneIcon({ garment, id, on }) {
-  const long = garment !== 'camiseta'
+  const long = garment !== 'camiseta' && garment !== 'basica'
   let d = SHAPES[long ? 'larga' : 'corta']
   if (id === 'espalda') d = d.replace('Q20 8.5 14 4', 'Q20 6 14 4')
   return (
@@ -396,7 +396,7 @@ export default function DesignStudio() {
               el espacio de abajo (del alto de la vista) evita que tape el botón de comprar. */}
           <div className={`order-2 flex flex-col gap-5 lg:order-2 lg:pb-0 ${show3D ? 'pb-[max(44vh,300px)]' : ''}`}>
             <Step n={1} label="Escoge tu prenda" done={!!size}>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {Object.entries(GARMENTS).map(([key, g]) => (
                   <button
                     key={key}

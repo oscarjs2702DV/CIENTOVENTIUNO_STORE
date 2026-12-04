@@ -8,7 +8,7 @@ export default function About() {
   return (
     <section
       id="quienes"
-      className="bg-plum/40 px-5 py-24 sm:px-8 md:py-32"
+      className="bg-[#1b0c2d] px-5 py-24 sm:px-8 md:py-32"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2 md:gap-16">
         <Reveal className="relative order-2 md:order-1">

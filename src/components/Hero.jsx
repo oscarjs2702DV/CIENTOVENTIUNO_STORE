@@ -1,5 +1,7 @@
 import { ArrowDown } from 'lucide-react'
 import { goToSection } from '../lib/scroll'
+import { isNavidad } from '../lib/navidad'
+import Snow from './Snow'
 
 const heroBg = '/assets/hero.webp'
 
@@ -15,6 +17,8 @@ export default function Hero() {
       />
       <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/40 to-ink" />
       <div className="absolute inset-0 bg-ink/25" />
+      {/* En diciembre la nieve también cae sobre la foto (debajo de los textos). */}
+      {isNavidad() && <Snow className="absolute inset-0" />}
 
       <div className="absolute left-1/2 top-1/2 z-10 flex w-full max-w-6xl -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center px-4 text-center">
           {/* El tamaño crece con el ancho de pantalla para que la palabra nunca se salga.

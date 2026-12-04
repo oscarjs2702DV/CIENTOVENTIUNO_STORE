@@ -17,6 +17,8 @@ import OrderStatus from './components/OrderStatus'
 import ProfileDialog from './components/ProfileDialog'
 import AdminDashboard from './components/AdminDashboard'
 import ToastContainer from './components/ToastContainer'
+import Snow from './components/Snow'
+import { isNavidad } from './lib/navidad'
 import { useUI } from './store/uiStore'
 import { useAuth } from './store/authStore'
 import { useCustomer } from './store/customerStore'
@@ -94,6 +96,8 @@ export default function App() {
       <ProfileDialog />
       <DesignPromo />
       <ToastContainer />
+      {/* Nieve navideña en la tienda y en los productos (no en pago, cuenta ni Diseña). */}
+      {isNavidad() && ['store', 'product', 'info'].includes(view) && <Snow />}
     </>
   )
 }

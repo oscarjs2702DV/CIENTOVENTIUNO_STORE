@@ -7,7 +7,7 @@ export default function DesignBanner() {
   const goDesign = useUI((s) => s.goDesign)
   return (
     <section id="disena" className="px-5 py-20 sm:px-8 md:py-24">
-      <Reveal className="mx-auto grid max-w-7xl items-center gap-10 overflow-hidden rounded-3xl border border-grape/30 bg-gradient-to-br from-plum/60 via-ink to-ink p-8 sm:p-12 md:grid-cols-[1fr_auto] md:gap-16">
+      <Reveal className="mx-auto grid max-w-7xl items-center gap-10 overflow-hidden rounded-3xl border border-grape/30 bg-ink bg-gradient-to-br from-plum/60 via-ink to-ink p-8 sm:p-12 md:grid-cols-[1fr_auto] md:gap-16">
         <div>
           <span className="font-script text-4xl text-lila md:text-5xl">Hazlo aquí</span>
           <h2 className="mt-2 font-display text-4xl uppercase tracking-widest2 text-white sm:text-5xl md:text-6xl">

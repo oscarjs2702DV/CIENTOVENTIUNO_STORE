@@ -80,7 +80,7 @@ export default function InfoPage() {
           <p className="mt-6 font-body text-lg leading-relaxed text-chalk/85">{page.intro}</p>
 
           {page.highlight && (
-            <div className="mt-8 rounded-2xl border-l-4 border-grape bg-plum/30 px-6 py-5">
+            <div className="mt-8 rounded-2xl border-l-4 border-grape bg-[#180c25] px-6 py-5">
               <p className="font-display text-xl uppercase tracking-widest2 text-white">{page.highlight}</p>
             </div>
           )}
@@ -107,7 +107,7 @@ export default function InfoPage() {
             ))}
           </div>
 
-          <div className="mt-16 rounded-2xl border border-white/10 bg-plum/20 px-6 py-6">
+          <div className="mt-16 rounded-2xl border border-white/10 bg-[#140c1d] px-6 py-6">
             <p className="font-display text-xl uppercase tracking-widest2 text-white">¿Te quedó alguna duda?</p>
             <p className="mt-2 font-body text-sm text-chalk/70">
               Escríbenos a{' '}

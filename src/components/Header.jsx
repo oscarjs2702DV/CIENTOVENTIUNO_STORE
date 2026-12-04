@@ -4,6 +4,7 @@ import { useCart } from '../store/cartStore'
 import { useUI } from '../store/uiStore'
 import { useCustomer } from '../store/customerStore'
 import AccountMenu, { Avatar } from './AccountMenu'
+import { isNavidad } from '../lib/navidad'
 
 const links = [
   { label: 'Inicio', view: 'inicio' },
@@ -74,12 +75,14 @@ export default function Header() {
               className="h-12 w-auto object-contain animate-logoIn [filter:brightness(1.45)_saturate(1.1)_drop-shadow(0_0_10px_rgba(185,164,214,0.55))]"
             />
           ) : (
-            <img
-              key="montana"
-              src="/assets/logo.webp"
-              alt="CIENTOVENTIUNO"
-              className="h-12 w-auto object-contain"
-            />
+            <span key="montana" className="relative block">
+              <img
+                src="/assets/logo.webp"
+                alt="CIENTOVENTIUNO"
+                className="h-12 w-auto object-contain"
+              />
+              {isNavidad() && <SantaHat />}
+            </span>
           )}
         </button>
 
@@ -191,5 +194,26 @@ export default function Header() {
         </div>
       )}
     </header>
+  )
+}
+
+// Gorro navideño puesto en la cima de la montaña del logo (solo en temporada).
+// Medidas sacadas del logo (400x200 mostrado a 48 px de alto): la cima está en x≈49 px,
+// y el borde blanco abraza la montaña donde mide ~19 px de ancho, como una cabeza.
+function SantaHat() {
+  return (
+    <svg
+      viewBox="0 0 40 34"
+      aria-hidden="true"
+      className="pointer-events-none absolute left-[37px] top-[-5px] w-[24px] origin-[50%_85%] animate-hatSway drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.55)]"
+    >
+      {/* cuerpo rojo que cae hacia la derecha */}
+      <path d="M7 27 C9 15 15 6 24 5 C30 5 34 10 35 16 C32 13 29 12 27 14 C29 18 30 22 31 26 Z" fill="#d42a2a" />
+      <path d="M24 5 C30 5 34 10 35 16 C32 13 29 12 27 14 C26 10 25 7 24 5 Z" fill="#a51d1d" />
+      {/* borde de peluche, curvo para que abrace la cima */}
+      <path d="M5 28.5 Q19 24 33 28.5" stroke="#f5f5f5" strokeWidth="6" strokeLinecap="round" fill="none" />
+      {/* pompón */}
+      <circle cx="35" cy="17" r="3.4" fill="#f5f5f5" />
+    </svg>
   )
 }

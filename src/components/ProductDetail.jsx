@@ -113,7 +113,7 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-ink pt-20">
+      <div className="flex min-h-screen items-center justify-center pt-20">
         <p className="font-display text-2xl uppercase tracking-widest2 text-chalk/50">Cargando producto...</p>
       </div>
     )
@@ -121,7 +121,7 @@ export default function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-ink pt-20">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 pt-20">
         <p className="font-display text-2xl uppercase tracking-widest2 text-chalk/60">Producto no disponible</p>
         <button onClick={backToStore} className="btn-primary">Volver a la tienda</button>
       </div>
@@ -202,7 +202,7 @@ export default function ProductDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-ink pt-20">
+    <div className="min-h-screen pt-20">
       <div className="mx-auto max-w-[1920px] px-4 py-6 lg:px-[100px] xl:px-[200px]">
         <button onClick={goBack} className="flex items-center gap-2 font-display text-lg uppercase tracking-widest2 text-chalk transition-colors hover:text-grape">
           <ArrowLeft size={20} />
@@ -216,7 +216,7 @@ export default function ProductDetail() {
           <div className="flex flex-col gap-4 lg:flex-row-reverse lg:gap-6">
             <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/10">
               {imgError || !resolvedActiveImage ? (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-plum/40">
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#1b0c2d]">
                   <ImageOff size={48} className="text-white/30" />
                   <span className="font-display text-xl uppercase tracking-widest2 text-white/40">CIENTOVENTIUNO</span>
                 </div>
@@ -282,7 +282,7 @@ export default function ProductDetail() {
             </div>
 
             {pocas && (
-              <div className="flex items-center gap-3 rounded-xl border border-grape/40 bg-grape/10 px-4 py-3">
+              <div className="flex items-center gap-3 rounded-xl border border-grape/40 bg-[#1c1024] px-4 py-3">
                 <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-grape opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-grape" />
@@ -319,7 +319,7 @@ export default function ProductDetail() {
                         {vThumb ? (
                           <img src={vThumb} alt={v.colorName} className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-plum/40">
+                          <div className="flex h-full w-full items-center justify-center bg-[#1b0c2d]">
                             <ImageOff size={16} className="text-white/30" />
                           </div>
                         )}
@@ -396,7 +396,7 @@ export default function ProductDetail() {
             )}
 
             {/* Shipping */}
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-plum/20 px-5 py-4">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#140c1d] px-5 py-4">
               <Truck size={24} className="flex-shrink-0 text-grape" />
               <div>
                 <p className="font-display text-base uppercase tracking-widest2 text-white">Envío gratis a toda Colombia</p>
@@ -456,12 +456,12 @@ export default function ProductDetail() {
                 const thumb = pVariants[0]?.images?.[0] || p.image
                 return (
                   <article key={p.id} onClick={() => openProduct(p.id, 0, p.slug)}
-                    className="group cursor-pointer overflow-hidden rounded-2xl bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60">
+                    className="group cursor-pointer overflow-hidden rounded-2xl bg-[#180c25] ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60">
                     <div className="relative aspect-[4/5] overflow-hidden bg-ink">
                       {thumb ? (
                         <img src={thumb} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-plum/40"><ImageOff size={32} className="text-white/30" /></div>
+                        <div className="flex h-full w-full items-center justify-center bg-[#1b0c2d]"><ImageOff size={32} className="text-white/30" /></div>
                       )}
                       {p.stock <= 0 && (
                         <div className="absolute left-3 top-3 rounded-full bg-red-500/90 px-3 py-1.5 font-display text-xs uppercase tracking-widest2 text-white">Agotado</div>

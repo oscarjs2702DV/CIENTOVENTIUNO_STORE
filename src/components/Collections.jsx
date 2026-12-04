@@ -46,11 +46,11 @@ function ProductCard({ product }) {
   return (
     <article
       onClick={() => openProduct(product.id, wanted, product.slug)}
-      className="group relative flex flex-1 cursor-pointer flex-col overflow-hidden rounded-2xl bg-plum/30 ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60 hover:shadow-[0_18px_40px_-18px_rgba(138,43,226,0.55)]"
+      className="group relative flex flex-1 cursor-pointer flex-col overflow-hidden rounded-2xl bg-[#180c25] ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1 hover:ring-grape/60 hover:shadow-[0_18px_40px_-18px_rgba(138,43,226,0.55)]"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-ink">
         {broken ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-plum/40">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#1b0c2d]">
             <ImageOff size={40} className="text-white/30" />
             <span className="font-display text-xl uppercase tracking-widest2 text-white/40">
               CIENTOVENTIUNO
@@ -170,7 +170,7 @@ const PERKS = [
 // Tarjetas grises mientras cargan los productos.
 function SkeletonCard() {
   return (
-    <div className="flex flex-1 animate-pulse flex-col overflow-hidden rounded-2xl bg-plum/20 ring-1 ring-white/10">
+    <div className="flex flex-1 animate-pulse flex-col overflow-hidden rounded-2xl bg-[#140c1d] ring-1 ring-white/10">
       <div className="aspect-[4/5] bg-white/5" />
       <div className="flex flex-col gap-3 p-5">
         <div className="h-6 w-2/3 rounded-full bg-white/10" />
@@ -199,7 +199,7 @@ export default function Collections() {
   }, [])
 
   return (
-    <section id="colecciones" className="bg-ink px-5 py-24 sm:px-8 md:py-32">
+    <section id="colecciones" className="px-5 py-24 sm:px-8 md:py-32">
       <div className="mx-auto max-w-7xl">
         <Reveal className="mb-14 text-center">
           <span className="font-script text-4xl text-lila md:text-5xl">Colecciones</span>
@@ -214,8 +214,8 @@ export default function Collections() {
                 <button
                   type="button"
                   onClick={action === 'disena' ? goDesign : undefined}
-                  className={`flex items-center gap-2 rounded-full bg-white/[0.04] px-4 py-2 font-body text-sm text-chalk/85 ring-1 ring-white/10 transition-all duration-300 ${
-                    action ? 'cursor-pointer hover:-translate-y-0.5 hover:bg-grape/20 hover:text-white hover:ring-grape/60' : 'cursor-default'
+                  className={`flex items-center gap-2 rounded-full bg-[#171717] px-4 py-2 font-body text-sm text-chalk/85 ring-1 ring-white/10 transition-all duration-300 ${
+                    action ? 'cursor-pointer hover:-translate-y-0.5 hover:bg-[#2b133b] hover:text-white hover:ring-grape/60' : 'cursor-default'
                   }`}
                 >
                   <Icon size={16} className="text-grape" /> {label}

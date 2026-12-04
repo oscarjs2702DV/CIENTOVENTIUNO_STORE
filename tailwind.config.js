@@ -47,6 +47,10 @@ export default {
           '0%, 100%': { transform: 'translateY(0) rotate(-4deg)' },
           '50%': { transform: 'translateY(-6px) rotate(3deg)' },
         },
+        hatSway: {
+          '0%, 100%': { transform: 'rotate(-1.5deg)' },
+          '50%': { transform: 'rotate(1.5deg)' },
+        },
         shake: {
           '0%, 100%': { transform: 'translateX(0)' },
           '20%, 60%': { transform: 'translateX(-7px)' },
@@ -57,6 +61,7 @@ export default {
         slideIn: 'slideIn 0.35s ease-out',
         fadeIn: 'fadeIn 0.3s ease-out',
         riseUp: 'riseUp 0.8s ease-out forwards',
+        hatSway: 'hatSway 4s ease-in-out infinite',
         shake: 'shake 0.45s ease-in-out',
         logoIn: 'logoIn 0.8s ease-out both',
         promoIn: 'promoIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both',

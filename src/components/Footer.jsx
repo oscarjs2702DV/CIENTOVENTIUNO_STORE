@@ -16,7 +16,7 @@ const contact = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-ink px-5 py-16 sm:px-8">
+    <footer className="border-t border-white/10 px-5 py-16 sm:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">

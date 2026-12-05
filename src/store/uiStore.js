@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { findCategory } from '../data/categorias.js'
+import { PAGES } from '../data/info.js'
 
 // La administración vive en /admin (sin botón en la tienda) y cada producto
 // en /producto/<nombre> para que Google lo encuentre; el resto usa rutas con #.
@@ -23,6 +24,8 @@ function readHash() {
   const producto = path.match(/^\/producto\/([^/]+)$/)
   if (producto) return { view: 'product', selectedProductId: producto[1] }
   // Páginas por tipo de prenda: /hoodies, /busos, /camisetas, /ropa-personalizada.
+  // Páginas de información con dirección propia: /envios, /devoluciones...
+  if (PAGES[path.slice(1)]) return { view: 'info', selectedProductId: null, infoSlug: path.slice(1) }
   if (findCategory(path.slice(1))) return { view: 'categoria', selectedProductId: null, category: path.slice(1) }
   return { view: 'store', selectedProductId: null }
 }
@@ -34,7 +37,7 @@ function writeHash(view, selectedProductId, slug) {
   else if (view === 'pago') url = '/#/pago'
   else if (view === 'disena') url = '/#/disena'
   else if (view === 'pedido') return
-  else if (view === 'info') return
+  else if (view === 'info') url = `/${selectedProductId}`
   else if (view === 'categoria') url = `/${selectedProductId}`
   else if (view === 'product' && selectedProductId) url = `/producto/${encodeURIComponent(slug || selectedProductId)}`
   const { pathname, search, hash } = window.location
@@ -71,6 +74,11 @@ export const useUI = create((set, get) => ({
   openProduct: (id, variant = 0, slug = null) => {
     set({ view: 'product', selectedProductId: id, initialVariant: Number.isInteger(variant) ? variant : 0 })
     writeHash('product', id, slug)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  },
+  goInfo: (slug) => {
+    set({ view: 'info', selectedProductId: null, infoSlug: slug })
+    writeHash('info', slug)
     window.scrollTo({ top: 0, behavior: 'instant' })
   },
   goCategory: (slug) => {

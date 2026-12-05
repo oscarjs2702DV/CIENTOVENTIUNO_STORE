@@ -22,11 +22,16 @@ export default function InfoPage() {
   const slug = useUI((s) => s.infoSlug)
   const backToStore = useUI((s) => s.backToStore)
   const openProduct = useUI((s) => s.openProduct)
+  const goInfo = useUI((s) => s.goInfo)
   const page = PAGES[slug]
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (page) document.title = `${page.title} · CIENTOVENTIUNO`
+    // Enlaces antiguos (#/info/envios) quedan con la dirección propia (/envios).
+    if (page && (window.location.pathname !== `/${slug}` || window.location.hash)) {
+      window.history.replaceState(window.history.state, '', `/${slug}`)
+    }
     return () => { document.title = HOME_TITLE }
   }, [slug, page])
 
@@ -57,7 +62,8 @@ export default function InfoPage() {
             {group.map(([s, label]) => (
               <a
                 key={s}
-                href={`#/info/${s}`}
+                href={`/${s}`}
+                onClick={(e) => { e.preventDefault(); goInfo(s) }}
                 aria-current={s === slug ? 'page' : undefined}
                 className={`whitespace-nowrap border-b-2 pb-1 font-display text-lg uppercase tracking-widest2 transition-colors lg:border-b-0 lg:border-l-2 lg:pb-0 lg:pl-4 ${
                   s === slug ? 'border-grape text-white' : 'border-transparent text-chalk/50 hover:text-white'

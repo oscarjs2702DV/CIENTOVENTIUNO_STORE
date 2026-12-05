@@ -1,4 +1,4 @@
-// Páginas informativas y legales del pie de página (#/info/<slug>).
+// Páginas informativas y legales del pie de página (/<slug>, p. ej. /devoluciones).
 // Cada sección tiene un título y bloques: texto, o { list: [...] }.
 
 export const CONTACT = {

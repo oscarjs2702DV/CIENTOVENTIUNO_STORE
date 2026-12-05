@@ -224,8 +224,8 @@ export default function CheckoutScreen() {
               <label className="mt-6 flex gap-3 font-body text-xs leading-relaxed text-chalk/70">
                 <input type="checkbox" required checked={accept} onChange={(e) => setAccept(e.target.checked)} className="mt-0.5 accent-grape" />
                 <span>
-                  Acepto los <a href="#/info/terminos" target="_blank" className="text-grape hover:underline">términos y condiciones</a> y
-                  la <a href="#/info/privacidad" target="_blank" className="text-grape hover:underline">política de privacidad</a>.
+                  Acepto los <a href="/terminos" target="_blank" className="text-grape hover:underline">términos y condiciones</a> y
+                  la <a href="/privacidad" target="_blank" className="text-grape hover:underline">política de privacidad</a>.
                 </span>
               </label>
 

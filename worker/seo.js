@@ -5,6 +5,7 @@
 // productos para Google Merchant Center (Shopping y Gemini).
 import { productPath, slugify } from '../src/lib/seo.js'
 import { CATEGORIES, categoryPath, seoName } from '../src/data/categorias.js'
+import { PAGES } from '../src/data/info.js'
 
 const SITE = 'https://cientoventiuno.com.de'
 const BRAND = 'CIENTOVENTIUNO'
@@ -191,9 +192,32 @@ export async function categoryPage(request, env, url, cat) {
   return rewrite(shell, m, categoryHtml(cat, rows))
 }
 
+// Páginas de información (/envios, /devoluciones...) con su texto ya escrito,
+// para que Google y Merchant Center lean la política sin ejecutar JavaScript.
+export async function infoPage(request, env, url, slug) {
+  const page = PAGES[slug]
+  const shell = await shellOf(request, env, url)
+  const block = (b) => typeof b === 'string'
+    ? `<p class="mt-3">${esc(b)}</p>`
+    : `<ul class="mt-3">${b.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`
+  const html = `<div class="mx-auto max-w-3xl px-5 pb-16 pt-32 font-body text-chalk/80">
+<h1 class="font-display text-4xl uppercase text-white">${esc(page.title)}</h1>
+<p class="mt-4">${esc(page.intro)}</p>${page.highlight ? `<p class="mt-4 text-white">${esc(page.highlight)}</p>` : ''}
+${page.sections.map((s) => `<h2 class="mt-8 font-display text-2xl uppercase text-white">${esc(s.h)}</h2>${s.body.map(block).join('')}`).join('')}
+<p class="mt-8"><a href="/">Volver a la tienda</a></p>
+</div>`
+  const m = {
+    url: `${SITE}/${slug}`,
+    title: `${page.title} | ${BRAND}`,
+    description: clip(page.intro, 160),
+    data: [breadcrumbs([[page.title, `/${slug}`]])],
+  }
+  return rewrite(shell, m, html)
+}
+
 export async function sitemap(env) {
   const rows = await productRows(env)
-  const paths = ['/', ...CATEGORIES.map(categoryPath), ...rows.map(productPath)]
+  const paths = ['/', ...CATEGORIES.map(categoryPath), ...rows.map(productPath), ...Object.keys(PAGES).map((s) => `/${s}`)]
   const urls = paths.map((p) => `  <url>\n    <loc>${SITE}${p}</loc>\n  </url>`)
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })

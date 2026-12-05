@@ -2,7 +2,8 @@ import { CustomerError, currentCustomer, handleCustomers } from './customers.js'
 import { OrderError, handleOrders, listOrders, updateFulfillment } from './orders.js'
 import { handleDesigns } from './disenos.js'
 import { checkKey, clearCookie, isAdmin, isConfigured, sessionCookie } from './session.js'
-import { categoryPage, merchantFeed, productPage, sitemap } from './seo.js'
+import { categoryPage, infoPage, merchantFeed, productPage, sitemap } from './seo.js'
+import { PAGES } from '../src/data/info.js'
 import { findCategory } from '../src/data/categorias.js'
 import { slugify } from '../src/lib/seo.js'
 
@@ -212,6 +213,7 @@ async function handle(request, env, ctx) {
   else if (pathname === '/feed/google.xml') res = await merchantFeed(env)
   else if (producto && isPage) res = await productPage(request, env, url, producto[1])
   else if (categoria) res = await categoryPage(request, env, url, categoria)
+  else if (isPage && Object.hasOwn(PAGES, pathname.slice(1))) res = await infoPage(request, env, url, pathname.slice(1))
   else res = await env.ASSETS.fetch(request)
   // Solo el dominio real aparece en buscadores; las vistas previas no.
   if (url.hostname === SITE_HOST) return res

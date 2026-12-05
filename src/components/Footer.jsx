@@ -2,6 +2,7 @@ import { Facebook, Instagram, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { CONTACT, FOOTER_LINKS } from '../data/info'
 import { CATEGORIES } from '../data/categorias'
 import { CategoryLink } from './CategoryPage'
+import { useUI } from '../store/uiStore'
 
 const linkCls = 'font-body text-sm text-chalk/60 transition-colors hover:text-grape'
 
@@ -17,6 +18,7 @@ const contact = [
 ].filter(Boolean)
 
 export default function Footer() {
+  const goInfo = useUI((s) => s.goInfo)
   return (
     <footer className="border-t border-white/10 px-5 py-16 sm:px-8">
       <div className="mx-auto max-w-7xl">
@@ -50,7 +52,7 @@ export default function Footer() {
               <ul className="mt-4 space-y-2">
                 {c.links.map(([slug, label]) => (
                   <li key={slug}>
-                    <a href={`#/info/${slug}`} className={linkCls}>{label}</a>
+                    <a href={`/${slug}`} onClick={(e) => { e.preventDefault(); goInfo(slug) }} className={linkCls}>{label}</a>
                   </li>
                 ))}
               </ul>

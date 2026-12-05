@@ -7,8 +7,10 @@ import { useUI } from '../store/uiStore'
 import Reveal from './Reveal'
 import { isLowStock } from '../lib/stock'
 import { productPath } from '../lib/seo'
+import { CATEGORIES } from '../data/categorias'
+import { CategoryLink } from './CategoryPage'
 
-function ProductCard({ product }) {
+export function ProductCard({ product }) {
   const openProduct = useUI((s) => s.openProduct)
   const variants = normalizeVariants(product)
   const agotado = product.stock <= 0
@@ -223,6 +225,12 @@ export default function Collections() {
               </li>
             ))}
           </ul>
+          <nav aria-label="Tipos de prenda" className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-body text-sm text-chalk/60">
+            <span>Busca por prenda:</span>
+            {CATEGORIES.map((c) => (
+              <CategoryLink key={c.slug} cat={c} className="text-lila underline-offset-4 transition-colors hover:text-white hover:underline" />
+            ))}
+          </nav>
         </Reveal>
 
         {loading ? (

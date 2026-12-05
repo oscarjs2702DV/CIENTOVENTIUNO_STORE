@@ -1,5 +1,7 @@
 import { Facebook, Instagram, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { CONTACT, FOOTER_LINKS } from '../data/info'
+import { CATEGORIES } from '../data/categorias'
+import { CategoryLink } from './CategoryPage'
 
 const linkCls = 'font-body text-sm text-chalk/60 transition-colors hover:text-grape'
 
@@ -18,7 +20,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-white/10 px-5 py-16 sm:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-6">
           <div className="sm:col-span-2">
             <span className="font-display text-3xl uppercase tracking-widest3 text-white">
               CientoVentiuno
@@ -29,6 +31,15 @@ export default function Footer() {
             <p className="mt-3 font-body text-sm text-chalk/60">
               Ropa urbana con propósito, hecha en Fontibón, Bogotá.
             </p>
+          </div>
+
+          <div>
+            <h4 className="font-display text-lg uppercase tracking-widest2 text-white">Prendas</h4>
+            <ul className="mt-4 space-y-2">
+              {CATEGORIES.map((c) => (
+                <li key={c.slug}><CategoryLink cat={c} className={linkCls} /></li>
+              ))}
+            </ul>
           </div>
 
           {cols.map((c) => (

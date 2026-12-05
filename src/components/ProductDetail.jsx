@@ -18,7 +18,8 @@ import { normalizeVariants } from '../lib/variants'
 import { useToast } from '../store/toastStore'
 import { isLowStock, lowStockText } from '../lib/stock'
 import Lightbox from './Lightbox'
-import { HOME_TITLE, productPath } from '../lib/seo'
+import { HOME_TITLE, productPath, slugify } from '../lib/seo'
+import { seoName } from '../data/categorias'
 
 function Stars({ rating, size = 14 }) {
   return (
@@ -97,7 +98,11 @@ export default function ProductDetail() {
         setProduct(found)
         setRelated(all.filter((p) => p !== found).slice(0, 4))
         if (found) {
-          document.title = `${found.name} · CIENTOVENTIUNO`
+          // Enlaces de Google Shopping traen el color: /producto/hoodies?color=negro
+          const wanted = new URLSearchParams(window.location.search).get('color')
+          const vi = wanted ? normalizeVariants(found).findIndex((v) => slugify(v.colorName) === wanted) : -1
+          if (vi >= 0) setActiveVariant(vi)
+          document.title = `${seoName(found)} | CIENTOVENTIUNO`
           // Deja en la barra la dirección con el nombre (también si se entró con un enlace antiguo).
           const path = productPath(found)
           if (window.location.pathname !== path || window.location.hash) {

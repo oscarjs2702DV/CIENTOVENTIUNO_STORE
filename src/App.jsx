@@ -12,6 +12,7 @@ import ProductDetail from './components/ProductDetail'
 import AuthScreen from './components/AuthScreen'
 import AccountScreen from './components/AccountScreen'
 import InfoPage from './components/InfoPage'
+import CategoryPage from './components/CategoryPage'
 import CheckoutScreen from './components/CheckoutScreen'
 import OrderStatus from './components/OrderStatus'
 import ProfileDialog from './components/ProfileDialog'
@@ -70,6 +71,8 @@ export default function App() {
     content = <CheckoutScreen />
   } else if (view === 'pedido') {
     content = <OrderStatus />
+  } else if (view === 'categoria') {
+    content = <CategoryPage />
   } else if (view === 'info') {
     content = <InfoPage />
   } else if (view === 'cuenta') {
@@ -97,7 +100,7 @@ export default function App() {
       <DesignPromo />
       <ToastContainer />
       {/* Nieve navideña en la tienda y en los productos (no en pago, cuenta ni Diseña). */}
-      {isNavidad() && ['store', 'product', 'info'].includes(view) && <Snow />}
+      {isNavidad() && ['store', 'product', 'info', 'categoria'].includes(view) && <Snow />}
     </>
   )
 }

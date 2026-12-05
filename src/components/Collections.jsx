@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { ImageOff, Eye, ArrowRight, Truck, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
+import { ImageOff, Eye, ArrowRight, Truck, Flag, ShieldCheck, Sparkles } from 'lucide-react'
 import { listProducts } from '../lib/api'
 import { formatCOP } from '../data/products'
 import { normalizeVariants } from '../lib/variants'
@@ -162,7 +162,7 @@ function ProductCard({ product }) {
 // Ventajas que se ven de un vistazo bajo el título de la tienda.
 const PERKS = [
   [Truck, 'Envío gratis en prendas de +$70.000'],
-  [MapPin, 'Hecho en Bogotá'],
+  [Flag, 'Productos 100% nacionales'],
   [ShieldCheck, 'Pago seguro con Wompi'],
   [Sparkles, 'Diseña la tuya en 3D', 'disena'],
 ]
